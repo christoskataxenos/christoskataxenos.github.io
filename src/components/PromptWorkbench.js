@@ -465,7 +465,7 @@ export default function PromptWorkbench() {
             Οδηγός Prompts
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="pe-masthead-actions">
             {canInstall && (
               <button
                 type="button"
@@ -496,7 +496,7 @@ export default function PromptWorkbench() {
         </div>
       </header>
 
-      <main className="pe-container">
+      <div className="pe-container">
         {/* Horizontal Rule Stepper */}
         <nav aria-label="Βήματα οδηγού" className="pe-stepper">
           {WIZARD_STEPS.map((item) => {
@@ -763,22 +763,24 @@ export default function PromptWorkbench() {
             </button>
 
             <div className="pe-instructions">
-              <ol className="space-y-3 text-sm">
+              <ol className="pe-instructions-list">
                 <li>1. Πάτησε «Αντιγραφή Prompt».</li>
-                <li className="flex flex-wrap items-center gap-2">
+                <li>
                   <span>2. Άνοιξε το chat σου:</span>
-                  {AI_CHAT_LINKS.map((chat) => (
-                    <a
-                      key={chat.name}
-                      href={chat.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="pe-secondary-btn"
-                    >
-                      <span>{chat.name}</span>
-                      <LuExternalLink size={12} />
-                    </a>
-                  ))}
+                  <div className="pe-chat-links">
+                    {AI_CHAT_LINKS.map((chat) => (
+                      <a
+                        key={chat.name}
+                        href={chat.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pe-secondary-btn"
+                      >
+                        <span>{chat.name}</span>
+                        <LuExternalLink size={12} />
+                      </a>
+                    ))}
+                  </div>
                 </li>
                 <li>
                   {activePrompt.hasPhotoIntegrity
@@ -830,7 +832,7 @@ export default function PromptWorkbench() {
             </div>
           </section>
         )}
-      </main>
+      </div>
 
       {/* Ethics Modal */}
       {ethicsOpen && (

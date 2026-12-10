@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pe-pwa-v1';
+const CACHE_NAME = 'pe-pwa-v2';
 
 const PRECACHE_URLS = [
   '/prompt-engineering',
