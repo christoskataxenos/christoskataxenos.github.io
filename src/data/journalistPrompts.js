@@ -26,15 +26,15 @@ export const ETHICS_RULES = [
 export const ASPECT_RATIO_OPTIONS = [
   {
     id: '4:5',
-    label: 'Ανάρτηση Feed',
-    sublabel: 'Κάθετο 4:5 (Προτεινόμενο)',
+    label: '4:5 Ανάρτηση',
+    sublabel: 'Facebook & Instagram',
     promptValue: '4:5 (Facebook και Instagram Feed)',
     primary: true,
   },
   {
     id: '9:16',
-    label: 'Story / Reel',
-    sublabel: 'Πλήρης οθόνη 9:16',
+    label: '9:16 Story / Reel',
+    sublabel: 'Κάθετο πλήρους οθόνης',
     promptValue: 'Stories / Reels (9:16)',
     primary: true,
   },
@@ -59,7 +59,7 @@ export const MOBILE_FIRST_RULES = `=== ΚΑΝΟΝΕΣ MOBILE-FIRST ===
 Αν το πεδίο ΠΛΑΤΦΟΡΜΑ / ΑΝΑΛΟΓΙΑ είναι κενό, χρησιμοποίησε κάθετη αναλογία 4:5 (Facebook και Instagram Feed).
 Για Stories και Reels χρησιμοποίησε κάθετη αναλογία 9:16.
 Απόφυγε την τετράγωνη αναλογία 1:1, εκτός αν ζητείται ρητά.
-Σχεδίασε τη σύνθεση εξαρχής για την επιλεμένη αναλογία. Μην δημιουργήσεις πρώτα τετράγωνο σχέδιο και μετά το κόψεις ή το παραμορφώσεις.
+Σχεδίασε τη σύνθεση εξαρχής για την επιλεγμένη αναλογία. Μην δημιουργήσεις πρώτα τετράγωνο σχέδιο και μετά το κόψεις ή το παραμορφώσεις.
 Δημιούργησε σαφή κάθετη οπτική ιεραρχία, ώστε το βασικό μήνυμα να γίνεται αντιληπτό άμεσα κατά το scrolling.
 Ο κύριος τίτλος πρέπει να είναι ευανάγνωστος σε μέγεθος οθόνης smartphone χωρίς zoom.
 Κράτησε τις δευτερεύουσες πληροφορίες οπτικά υποδεέστερες από το κύριο μήνυμα.
@@ -101,7 +101,7 @@ export const PHOTO_INTEGRITY_RULES = `=== ΑΚΕΡΑΙΟΤΗΤΑ ΦΩΤΟΓΡΑ�
 - Το τελικό αποτέλεσμα δεν πρέπει να δημιουργεί παραπλανητική εντύπωση για το γεγονός που απεικονίζεται.`;
 
 export const TEXT_RULES = `=== ΚΑΝΟΝΕΣ ΚΕΙΜΕΝΟΥ ===
-- Χρησιμοποίησε αποκλειστικά το περιεχόμενο που βρίσκεται στην ενότητα ΠΕΡΙΕΧΟΜΕΝΟ.
+- Χρησιμοποίησε αποκλειτικά το περιεχόμενο που βρίσκεται στην ενότητα ΠΕΡΙΕΧΟΜΕΝΟ.
 - Μην εμφανίσεις στην εικόνα labels πεδίων, placeholders ή αυτές τις οδηγίες.
 - Μην εμφανίσεις HTML, Markdown, κώδικα, tags ή χαρακτήρες μορφοποίησης.
 - Μην επινοήσεις νέα ονόματα, ημερομηνίες, αριθμούς, δηλώσεις ή γεγονότα.
@@ -131,16 +131,12 @@ export const PROMPT_CATEGORIES = [
   {
     id: 'general-news',
     title: 'Είδηση & Ρεπορτάζ',
-    subtitle: 'Για καθημερινές ειδήσεις και ρεπορτάζ με φωτογραφία',
-    iconKey: 'newspaper',
+    subtitle: 'Καθημερινές ειδήσεις και ρεπορτάζ με φωτογραφία',
     prompts: [
       {
         id: 'general-news-a',
-        name: 'Prompt A: Καθαρό Δημοσιογραφικό',
         shortTitle: 'Καθαρό Δημοσιογραφικό',
-        shortDesc: 'Φυσική επεξεργασία φωτογραφίας & καθαρός τίτλος',
-        description:
-          'Διακριτική επαγγελματική επεξεργασία φωτογραφίας (φωτεινότητα, contrast, crop) με καθαρό τίτλο και υπότιτλο.',
+        shortDesc: 'Φυσική επεξεργασία φωτογραφίας και καθαρός τίτλος',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -153,11 +149,11 @@ export const PROMPT_CATEGORIES = [
           },
           {
             key: 'ypotitlos',
-            label: 'Υπότιτλος (προαιρετικά)',
+            label: 'Υπότιτλος',
             promptLabel: 'ΥΠΟΤΙΤΛΟΣ',
             required: false,
             advanced: false,
-            placeholder: 'π.χ. Προβλέπονται κυκλοφοριακές ρυθμίσεις από τις 08:00',
+            placeholder: 'π.χ. Κυκλοφοριακές ρυθμίσεις από τις 08:00',
           },
           {
             key: 'emfasis',
@@ -166,12 +162,12 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. έργα ανάπλασης, παραλιακό μέτωπο',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
           titlos: 'Σε λειτουργία ο νέος κυκλικός κόμβος στην είσοδο της πόλης',
-          ypotitlos: 'Αισθητή αποσυμφόρηση της κίνησης κατά τις ώρες αιχμής',
+          ypotitlos: 'Αισθητή αποσυμφόρηση της κίνησης τις ώρες αιχμής',
           emfasis: 'νέος κυκλικός κόμβος',
         },
         goal: `Επεξεργάσου την εικόνα που ανέβασα ώστε να είναι κατάλληλη για δημοσιογραφική ανάρτηση στο Facebook.
@@ -185,11 +181,8 @@ export const PROMPT_CATEGORIES = [
       },
       {
         id: 'general-news-b',
-        name: 'Prompt B: Έντονο Format Facebook',
         shortTitle: 'Έντονο για Facebook',
         shortDesc: 'Πιο δυνατός τίτλος για να ξεχωρίζει στο feed',
-        description:
-          'Πιο δυναμική παρουσία τίτλου πάνω στην αυθεντική φωτογραφία για άμεση αναγνωσιμότητα στο feed.',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -202,7 +195,7 @@ export const PROMPT_CATEGORIES = [
           },
           {
             key: 'ypotitlos',
-            label: 'Υπότιτλος (προαιρετικά)',
+            label: 'Υπότιτλος',
             promptLabel: 'ΥΠΟΤΙΤΛΟΣ',
             required: false,
             advanced: false,
@@ -215,7 +208,7 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. πρόγραμμα στήριξης, 15 Μαΐου',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
@@ -237,16 +230,12 @@ export const PROMPT_CATEGORIES = [
   {
     id: 'person-statement',
     title: 'Πρόσωπο & Δήλωση',
-    subtitle: 'Πορτρέτο ή συνέντευξη με αυτούσια δήλωση',
-    iconKey: 'user',
+    subtitle: 'Πορτρέτο ή συνέντευξη με δήλωση',
     prompts: [
       {
         id: 'person-statement-a',
-        name: 'Prompt A: Πορτρέτο + Δήλωση',
         shortTitle: 'Πορτρέτο + Δήλωση',
         shortDesc: 'Μεγάλο πορτρέτο με το όνομα πάνω από τη δήλωση',
-        description:
-          'Αυθεντικό πορτρέτο με το όνομα πάνω από τη δήλωση, χωρίς καμία αλλοίωση χαρακτηριστικών.',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -259,7 +248,7 @@ export const PROMPT_CATEGORIES = [
           },
           {
             key: 'dilosi',
-            label: 'Τι δήλωσε (αυτούσια φράση)',
+            label: 'Δήλωση',
             promptLabel: 'ΔΗΛΩΣΗ',
             required: true,
             advanced: false,
@@ -273,7 +262,7 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. επένδυση στο μέλλον',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
@@ -293,16 +282,13 @@ export const PROMPT_CATEGORIES = [
       },
       {
         id: 'person-statement-b',
-        name: 'Prompt B: Quote Card',
         shortTitle: 'Κάρτα Δήλωσης (Δίπλα-Δίπλα)',
         shortDesc: 'Φωτογραφία στη μία πλευρά και δήλωση στην άλλη',
-        description:
-          'Διχοτομημένη σύνθεση με τη φωτογραφία από τη μία πλευρά και τη δήλωση + ιδιότητα από την άλλη.',
         hasPhotoIntegrity: true,
         fields: [
           {
             key: 'dilosi',
-            label: 'Τι δήλωσε (αυτούσια φράση)',
+            label: 'Δήλωση',
             promptLabel: 'ΔΗΛΩΣΗ',
             required: true,
             advanced: false,
@@ -319,7 +305,7 @@ export const PROMPT_CATEGORIES = [
           },
           {
             key: 'idiotita',
-            label: 'Ιδιότητα / Θέση (προαιρετικά)',
+            label: 'Ιδιότητα',
             promptLabel: 'ΙΔΙΟΤΗΤΑ',
             required: false,
             advanced: false,
@@ -332,7 +318,7 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. ταχύτερα αποτελέσματα',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
@@ -356,16 +342,12 @@ export const PROMPT_CATEGORIES = [
     id: 'breaking-news',
     title: 'Έκτακτη Είδηση',
     subtitle: 'Επείγουσα είδηση με ένδειξη ΕΚΤΑΚΤΟ',
-    iconKey: 'siren',
     isUrgent: true,
     prompts: [
       {
         id: 'breaking-news-a',
-        name: 'Urgent News Card',
         shortTitle: 'Έκτακτη Είδηση',
         shortDesc: 'Επείγουσα κάρτα με διακριτικό κόκκινο accent',
-        description:
-          'Επείγουσα κάρτα με περιορισμένο κόκκινο accent, χωρίς εντυπωσιοθηρία ή παραποίηση της εικόνας.',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -399,7 +381,7 @@ export const PROMPT_CATEGORIES = [
             promptLabel: 'ΩΡΑ / ΗΜΕΡΟΜΗΝΙΑ',
             required: false,
             advanced: true,
-            placeholder: 'π.χ. 14:30 • Σήμερα',
+            placeholder: 'π.χ. 14:30, Σήμερα',
           },
           {
             key: 'emfasis',
@@ -408,14 +390,14 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. Διακοπή κυκλοφορίας, Ρόδου-Λίνδου',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
           endeixi: 'ΕΚΤΑΚΤΟ',
           titlos: 'Κλειστό το ρεύμα προς Φαληράκι λόγω πτώσης δέντρου',
           topothesia: 'Εθνική Οδός Ρόδου-Λίνδου',
-          oraImerominia: '11:20 • Σε εξέλιξη',
+          oraImerominia: '11:20, Σε εξέλιξη',
           emfasis: 'Κλειστό το ρεύμα, πτώσης δέντρου',
         },
         goal: `Δημιούργησε επείγουσα δημοσιογραφική κάρτα από την αυθεντική φωτογραφία.
@@ -433,21 +415,17 @@ export const PROMPT_CATEGORIES = [
   {
     id: 'politics',
     title: 'Πολιτική & Δήμος',
-    subtitle: 'Δηλώσεις πολιτικών και αποφάσεις αυτοδιοίκησης',
-    iconKey: 'landmark',
+    subtitle: 'Δηλώσεις πολιτικών και αποφάσεις δήμων',
     prompts: [
       {
         id: 'politics-a',
-        name: 'Prompt A: Δήλωση Πολιτικού',
         shortTitle: 'Δήλωση Πολιτικού',
         shortDesc: 'Ουδέτερη κάρτα με το όνομα και τη δήλωση',
-        description:
-          'Αυστηρά ουδέτερη δημοσιογραφική κάρτα δήλωσης χωρίς framing υπέρ ή κατά προσώπου.',
         hasPhotoIntegrity: true,
         fields: [
           {
             key: 'onoma',
-            label: 'Όνομα πολιτικού / στελέχους',
+            label: 'Όνομα προσώπου',
             promptLabel: 'ΟΝΟΜΑ',
             required: true,
             advanced: false,
@@ -469,7 +447,7 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. εντός του συμφωνημένου χρονοδιαγράμματος',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
@@ -488,16 +466,13 @@ export const PROMPT_CATEGORIES = [
       },
       {
         id: 'politics-b',
-        name: 'Prompt B: Ανακοίνωση / Απόφαση Δήμου',
         shortTitle: 'Απόφαση / Ανακοίνωση Δήμου',
         shortDesc: 'Τίτλος, δήμος ή περιοχή και βασικά στοιχεία',
-        description:
-          'Ενημερωτική κάρτα τοπικού ρεπορτάζ για αποφάσεις δημοτικών συμβουλίων και τοπικών αρχών.',
         hasPhotoIntegrity: true,
         fields: [
           {
             key: 'titlos',
-            label: 'Τίτλος (τι συνέβη / αποφασίστηκε)',
+            label: 'Τίτλος (τι αποφασίστηκε)',
             promptLabel: 'ΤΙΤΛΟΣ (τι συνέβη)',
             required: true,
             advanced: false,
@@ -509,15 +484,15 @@ export const PROMPT_CATEGORIES = [
             promptLabel: 'ΥΠΟΤΙΤΛΟΣ (δήμος / περιοχή)',
             required: true,
             advanced: false,
-            placeholder: 'π.χ. Δήμος Ρόδου • Δημοτική Ενότητα Ιαλυσού',
+            placeholder: 'π.χ. Δήμος Ρόδου, Δημοτική Ενότητα Ιαλυσού',
           },
           {
             key: 'stoixeia',
-            label: 'Στοιχεία (ημερομηνία / βασική πληροφορία)',
+            label: 'Στοιχεία (ημερομηνία / πληροφορία)',
             promptLabel: 'ΣΤΟΙΧΕΙΑ (ημερομηνία / βασική πληροφορία)',
             required: false,
             advanced: true,
-            placeholder: 'π.χ. Απόφαση Δημοτικού Συμβουλίου • 14 Οκτωβρίου',
+            placeholder: 'π.χ. Απόφαση Δημοτικού Συμβουλίου, 14 Οκτωβρίου',
           },
           {
             key: 'emfasis',
@@ -526,13 +501,13 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. δημοτικού φωτισμού LED',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
           titlos: 'Εγκρίθηκε η κατασκευή δύο νέων παιδικών σταθμών',
-          ypotitlos: 'Δήμος Ρόδου • Κρεμαστή και Αρχάγγελος',
-          stoixeia: 'Ομόφωνη απόφαση Δημοτικού Συμβουλίου • Έναρξη εργασιών το φθινόπωρο',
+          ypotitlos: 'Δήμος Ρόδου, Κρεμαστή και Αρχάγγελος',
+          stoixeia: 'Ομόφωνη απόφαση Δημοτικού Συμβουλίου, έναρξη εργασιών το φθινόπωρο',
           emfasis: 'δύο νέων παιδικών σταθμών',
         },
         goal: `Μετέτρεψε την αυθεντική φωτογραφία σε ενημερωτική κάρτα τοπικού ρεπορτάζ.
@@ -550,15 +525,11 @@ export const PROMPT_CATEGORIES = [
     id: 'sports',
     title: 'Αθλητικά & Διακρίσεις',
     subtitle: 'Μετάλλια, νίκες και αθλητικές επιτυχίες',
-    iconKey: 'trophy',
     prompts: [
       {
         id: 'sports-a',
-        name: 'Prompt A: Επιτυχία / Μετάλλιο',
         shortTitle: 'Επιτυχία / Μετάλλιο',
         shortDesc: 'Ανάδειξη μεταλλίου, κυπέλλου ή διάκρισης',
-        description:
-          'Δυναμικό sports journalism με ανάδειξη μεταλλίου, κυπέλλου ή σημαίας από την αυθεντική φωτογραφία.',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -571,11 +542,11 @@ export const PROMPT_CATEGORIES = [
           },
           {
             key: 'diorganosiDiakrisi',
-            label: 'Διοργάνωση / Διάκριση (προαιρετικά)',
+            label: 'Διοργάνωση / Διάκριση',
             promptLabel: 'ΔΙΟΡΓΑΝΩΣΗ / ΔΙΑΚΡΙΣΗ',
             required: false,
             advanced: false,
-            placeholder: 'π.χ. Πανελλήνιο Πρωτάθλημα Στίβου — 1η Θέση',
+            placeholder: 'π.χ. Πανελλήνιο Πρωτάθλημα Στίβου, 1η Θέση',
           },
           {
             key: 'emfasis',
@@ -584,12 +555,12 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. Χρυσό μετάλλιο, 1η Θέση',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
           onomaEpityxia: 'Ασημένιο μετάλλιο για τη Μαρία Στεργίου',
-          diorganosiDiakrisi: 'Βαλκανικό Πρωτάθλημα Κολύμβησης • 200μ. Ελεύθερο',
+          diorganosiDiakrisi: 'Βαλκανικό Πρωτάθλημα Κολύμβησης, 200μ. Ελεύθερο',
           emfasis: 'Ασημένιο μετάλλιο',
         },
         goal: `Επεξεργάσου την αυθεντική φωτογραφία ως δημοσιογραφική αθλητική ανάρτηση για Facebook.
@@ -603,11 +574,8 @@ export const PROMPT_CATEGORIES = [
       },
       {
         id: 'sports-b',
-        name: 'Prompt B: Πανηγυρικό Format',
         shortTitle: 'Πανηγυρικό Format',
         shortDesc: 'Δυναμική αθλητική κάρτα για μεγάλη νίκη',
-        description:
-          'Αθλητική δημοσιογραφική κάρτα επιτυχίας που αναδεικνύει τον αθλητή, το επίτευγμα και την ελληνική σημαία αν υπάρχει.',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -620,11 +588,11 @@ export const PROMPT_CATEGORIES = [
           },
           {
             key: 'diorganosiToposDiakrisi',
-            label: 'Διοργάνωση - Τόπος - Διάκριση (προαιρετικά)',
+            label: 'Διοργάνωση, Τόπος, Διάκριση',
             promptLabel: 'ΔΙΟΡΓΑΝΩΣΗ - ΤΟΠΟΣ - ΔΙΑΚΡΙΣΗ',
             required: false,
             advanced: false,
-            placeholder: 'π.χ. Κύπελλο Αιγαίου • Ρόδος • Νίκη με 3-1',
+            placeholder: 'π.χ. Κύπελλο Αιγαίου, Ρόδος, Νίκη με 3-1',
           },
           {
             key: 'emfasis',
@@ -633,12 +601,12 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. Μεγάλη πρόκριση, 3-1',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
           titlos: 'Πρωταθλητής Ελλάδας ο Γιώργος Βασιλείου',
-          diorganosiToposDiakrisi: 'Πανελλήνιο Πρωτάθλημα Ιστιοπλοΐας • Φαληρικός Όρμος • 1η Θέση',
+          diorganosiToposDiakrisi: 'Πανελλήνιο Πρωτάθλημα Ιστιοπλοΐας, Φαληρικός Όρμος, 1η Θέση',
           emfasis: 'Πρωταθλητής Ελλάδας, 1η Θέση',
         },
         goal: `Δημιούργησε από την αυθεντική φωτογραφία μια δυναμική εικόνα αθλητικής επιτυχίας για Facebook.
@@ -656,16 +624,12 @@ export const PROMPT_CATEGORIES = [
   {
     id: 'business',
     title: 'Οικονομία & Επιχειρήσεις',
-    subtitle: 'Επενδύσεις, deals και επιχειρηματικά νέα',
-    iconKey: 'briefcase',
+    subtitle: 'Επενδύσεις, deals και οικονομικά νέα',
     prompts: [
       {
         id: 'business-a',
-        name: 'Prompt A: Business News',
         shortTitle: 'Οικονομική Είδηση',
-        shortDesc: 'Σοβαρό business στυλ με κατηγορία & τίτλο',
-        description:
-          'Καθαρό business editorial με κατηγορία, τίτλο και προαιρετικό inset portrait αν ανεβάσεις δεύτερη φωτογραφία.',
+        shortDesc: 'Σοβαρό business στυλ με κατηγορία και τίτλο',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -687,11 +651,11 @@ export const PROMPT_CATEGORIES = [
           },
           {
             key: 'posoEtaireaTopothesia',
-            label: 'Ποσό / Εταιρεία / Τοποθεσία (προαιρετικά)',
+            label: 'Ποσό / Εταιρεία / Τοποθεσία',
             promptLabel: 'ΠΟΣΟ / ΕΤΑΙΡΕΙΑ / ΤΟΠΟΘΕΣΙΑ',
             required: false,
             advanced: false,
-            placeholder: 'π.χ. 12 εκατ. ευρώ • Aegean Logistics • Ρόδος',
+            placeholder: 'π.χ. 12 εκατ. ευρώ, Aegean Logistics, Ρόδος',
           },
           {
             key: 'emfasis',
@@ -700,13 +664,13 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. 12 εκατ. ευρώ, νέο κέντρο logistics',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
           katigoria: 'ΕΠΕΝΔΥΣΕΙΣ',
           titlos: 'Επέκταση μονάδας ανανεώσιμων πηγών ενέργειας στα Δωδεκάνησα',
-          posoEtaireaTopothesia: '18 εκατ. ευρώ • GreenAegean • Ρόδος',
+          posoEtaireaTopothesia: '18 εκατ. ευρώ, GreenAegean, Ρόδος',
           emfasis: '18 εκατ. ευρώ, ανανεώσιμων πηγών ενέργειας',
         },
         goal: `Μετέτρεψε τη φωτογραφία σε επαγγελματική εικόνα οικονομικής ή επιχειρηματικής είδησης για Facebook.
@@ -720,11 +684,8 @@ export const PROMPT_CATEGORIES = [
       },
       {
         id: 'business-b',
-        name: 'Prompt B: Μεγάλη Επένδυση / Deal',
         shortTitle: 'Μεγάλη Επένδυση / Deal',
         shortDesc: 'Έμφαση στο ποσό και τα οικονομικά στοιχεία',
-        description:
-          'Social-media news graphic με έμφαση στο πραγματικό ποσό, το deal ή την επένδυση και φόντο την τοποθεσία.',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -745,7 +706,7 @@ export const PROMPT_CATEGORIES = [
           },
           {
             key: 'topothesia',
-            label: 'Τοποθεσία (προαιρετικά)',
+            label: 'Τοποθεσία',
             promptLabel: 'ΤΟΠΟΘΕΣΙΑ',
             required: false,
             advanced: false,
@@ -758,12 +719,12 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. 45 εκατ. ευρώ, εκσυγχρονισμό',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
           titlos: 'Υπογράφηκε η συμφωνία για το νέο τεχνολογικό πάρκο',
-          posoDeal: 'Συνολική επένδυση 25 εκατ. ευρώ • 150 νέες θέσεις εργασίας',
+          posoDeal: 'Συνολική επένδυση 25 εκατ. ευρώ, 150 νέες θέσεις εργασίας',
           topothesia: 'Ρόδος',
           emfasis: '25 εκατ. ευρώ, 150 νέες θέσεις εργασίας',
         },
@@ -782,22 +743,17 @@ export const PROMPT_CATEGORIES = [
   {
     id: 'opinion-quotes',
     title: 'Κάρτα Ατάκας',
-    subtitle: 'Δυνατή φράση ή γνώμη — χωρίς φωτογραφία',
-    iconKey: 'quote',
-    noPhotoBadge: true,
+    subtitle: 'Χωρίς φωτογραφία, μόνο κείμενο και όνομα',
     prompts: [
       {
         id: 'opinion-quotes-a',
-        name: 'Prompt A: Minimal Quote',
         shortTitle: 'Λιτό (Minimal)',
         shortDesc: 'Καθαρή τυπογραφική κάρτα με ουδέτερο φόντο',
-        description:
-          'Καθαρή τυπογραφική κάρτα με ουδέτερο φόντο — δεν χρειάζεται φωτογραφία.',
         hasPhotoIntegrity: false,
         fields: [
           {
             key: 'onoma',
-            label: 'Ποιος το είπε (Όνομα)',
+            label: 'Όνομα προσώπου',
             promptLabel: 'ΟΝΟΜΑ',
             required: true,
             advanced: false,
@@ -819,7 +775,7 @@ export const PROMPT_CATEGORIES = [
             required: false,
             advanced: true,
             placeholder: 'π.χ. ελέγχεις τα γεγονότα',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
@@ -838,11 +794,8 @@ Minimal, editorial, σοβαρό.`,
       },
       {
         id: 'opinion-quotes-b',
-        name: 'Prompt B: Δυνατό Social Format',
         shortTitle: 'Δυνατό για Social',
         shortDesc: 'Με έντονο τονισμό στις λέξεις-κλειδιά',
-        description:
-          'Typography-first κάρτα με έντονο highlight στις λέξεις-κλειδιά της δήλωσης — χωρίς φωτογραφία.',
         hasPhotoIntegrity: false,
         fields: [
           {
@@ -856,7 +809,7 @@ Minimal, editorial, σοβαρό.`,
           },
           {
             key: 'onoma',
-            label: 'Ποιος το είπε (Όνομα)',
+            label: 'Όνομα προσώπου',
             promptLabel: 'ΟΝΟΜΑ',
             required: true,
             advanced: false,
@@ -869,7 +822,7 @@ Minimal, editorial, σοβαρό.`,
             required: false,
             advanced: true,
             placeholder: 'π.χ. μετρήσιμα έργα',
-            hint: 'Το AI θα τονίσει οπτικά αυτές τις λέξεις μέσα στη δήλωση.',
+            hint: 'Οι λέξεις αυτές θα τονιστούν οπτικά μέσα στη δήλωση.',
           },
         ],
         example: {
@@ -892,16 +845,12 @@ Minimal, editorial, σοβαρό.`,
   {
     id: 'travel-rhodes',
     title: 'Ρόδος & Ταξιδιωτικό',
-    subtitle: 'Παραλίες, παραδοσιακοί οικισμοί & μνημεία',
-    iconKey: 'compass',
+    subtitle: 'Παραλίες, οικισμοί και μνημεία της Ρόδου',
     prompts: [
       {
         id: 'travel-rhodes-a',
-        name: 'Prompt A: Παραλίες & Φυσικό Τοπίο (Ρόδος)',
         shortTitle: 'Παραλίες & Φύση (Ρόδος)',
-        shortDesc: 'Φυσικά χρώματα Μεσογείου & διαύγεια νερών',
-        description:
-          'Ανάδειξη διαφάνειας υδάτων και φυσικών χρωμάτων της Μεσογείου χωρίς προσθήκη/αφαίρεση στοιχείων.',
+        shortDesc: 'Φυσικά χρώματα Μεσογείου και διαύγεια νερών',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -914,7 +863,7 @@ Minimal, editorial, σοβαρό.`,
           },
           {
             key: 'ypotitlos',
-            label: 'Περιοχή / Υπότιτλος (προαιρετικά)',
+            label: 'Περιοχή / Υπότιτλος',
             promptLabel: 'ΥΠΟΤΙΤΛΟΣ (περιοχή / Ρόδος)',
             required: false,
             advanced: false,
@@ -927,12 +876,12 @@ Minimal, editorial, σοβαρό.`,
             required: false,
             advanced: true,
             placeholder: 'π.χ. Αγίου Παύλου, Λίνδος',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
           titlos: 'Όταν η άνοιξη συναντά τα γαλαζοπράσινα νερά στο Πρασονήσι',
-          ypotitlos: 'Νότια Ρόδος • Οδοιπορικό στις ακτές του νησιού',
+          ypotitlos: 'Νότια Ρόδος, οδοιπορικό στις ακτές του νησιού',
           emfasis: 'Πρασονήσι, Νότια Ρόδος',
         },
         goal: `Επεξεργάσου την αυθεντική φωτογραφία παραλίας ή τοπίου της Ρόδου για δημοσιογραφικό ταξιδιωτικό ρεπορτάζ στο Facebook.
@@ -947,11 +896,8 @@ Minimal, editorial, σοβαρό.`,
       },
       {
         id: 'travel-rhodes-b',
-        name: 'Prompt B: Παραδοσιακοί Οικισμοί & Μνημεία',
         shortTitle: 'Οικισμοί & Μνημεία',
         shortDesc: 'Ανάδειξη πέτρας, σοκακιών και αρχιτεκτονικής',
-        description:
-          'Διόρθωση σκιών και ανάδειξη λεπτομερειών πέτρας και αρχιτεκτονικής χωρίς αλλοίωση κτιρίων.',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -964,11 +910,11 @@ Minimal, editorial, σοβαρό.`,
           },
           {
             key: 'ypotitlos',
-            label: 'Υπότιτλος (προαιρετικά)',
+            label: 'Υπότιτλος',
             promptLabel: 'ΥΠΟΤΙΤΛΟΣ',
             required: false,
             advanced: false,
-            placeholder: 'π.χ. Οδός Ιπποτών • Μεσαιωνική Πόλη Ρόδου',
+            placeholder: 'π.χ. Οδός Ιπποτών, Μεσαιωνική Πόλη Ρόδου',
           },
           {
             key: 'emfasis',
@@ -977,7 +923,7 @@ Minimal, editorial, σοβαρό.`,
             required: false,
             advanced: true,
             placeholder: 'π.χ. Παλιάς Πόλης, Οδός Ιπποτών',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
@@ -1001,15 +947,11 @@ Minimal, editorial, σοβαρό.`,
     id: 'landscape-local',
     title: 'Τοπίο & Τουρισμός',
     subtitle: 'Τοπικές φωτογραφίες και ρεπορτάζ περιοχής',
-    iconKey: 'mountain',
     prompts: [
       {
         id: 'landscape-local-a',
-        name: 'Prompt A: Τοπική Φωτογραφία',
         shortTitle: 'Τοπική Φωτογραφία',
         shortDesc: 'Φυσικά χρώματα χωρίς υπερβολές',
-        description:
-          'Photo-first editorial με φυσικά χρώματα — χωρίς υπερκορεσμό ή αφαίρεση/προσθήκη στοιχείων.',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -1022,7 +964,7 @@ Minimal, editorial, σοβαρό.`,
           },
           {
             key: 'syntomiPliroforia',
-            label: 'Σύντομη πληροφορία (προαιρετικά)',
+            label: 'Σύντομη πληροφορία',
             promptLabel: 'ΣΥΝΤΟΜΗ ΠΛΗΡΟΦΟΡΙΑ',
             required: false,
             advanced: false,
@@ -1035,7 +977,7 @@ Minimal, editorial, σοβαρό.`,
             required: false,
             advanced: true,
             placeholder: 'π.χ. Προφήτη Ηλία, 12 χιλιομέτρων',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
@@ -1059,16 +1001,12 @@ Minimal, editorial, σοβαρό.`,
   {
     id: 'universal',
     title: 'Γενική Χρήση',
-    subtitle: 'Όταν το θέμα δεν ταιριάζει στα παραπάνω',
-    iconKey: 'sparkles',
+    subtitle: 'Για θέματα που δεν ανήκουν στα παραπάνω',
     prompts: [
       {
         id: 'universal-general',
-        name: 'Γενική Χρήση',
         shortTitle: 'Γενική Χρήση',
         shortDesc: 'Ευέλικτη δημοσιογραφική κάρτα για κάθε θέμα',
-        description:
-          'Ευέλικτο δημοσιογραφικό prompt για κάθε είδους ανάρτηση με προαιρετικά πεδία προσώπου, δήλωσης και θέματος.',
         hasPhotoIntegrity: true,
         fields: [
           {
@@ -1089,7 +1027,7 @@ Minimal, editorial, σοβαρό.`,
           },
           {
             key: 'ypotitlos',
-            label: 'Υπότιτλος (προαιρετικά)',
+            label: 'Υπότιτλος',
             promptLabel: 'ΥΠΟΤΙΤΛΟΣ',
             required: false,
             advanced: false,
@@ -1119,7 +1057,7 @@ Minimal, editorial, σοβαρό.`,
             required: false,
             advanced: true,
             placeholder: 'π.χ. νέο πολιτιστικό κέντρο, δωρεάν είσοδο',
-            hint: 'Γράψε απλά τις λέξεις χωρίς αστεράκια (**).',
+            hint: 'Γράψε απλά τις λέξεις χωρίς σύμβολα μορφοποίησης.',
           },
         ],
         example: {
