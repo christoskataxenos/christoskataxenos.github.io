@@ -53,7 +53,7 @@ export default function FloatingDock() {
     }
   };
 
-  if (!mounted) return null;
+  if (!mounted || pathname?.startsWith('/prompt-engineering')) return null;
 
   const isEn = language === 'en';
 

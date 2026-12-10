@@ -1,13 +1,16 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import * as THREE from 'three';
 
 export default function GridBackground() {
   const containerRef = useRef(null);
+  const pathname = usePathname();
+  const isDisabled = pathname?.startsWith('/prompt-engineering');
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (isDisabled || !containerRef.current) return;
 
     // ============================================================
     // 1. Ρύθμιση Σκηνής (Three.js Setup)
@@ -206,7 +209,9 @@ export default function GridBackground() {
       material.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [isDisabled]);
+
+  if (isDisabled) return null;
 
   return (
     <div

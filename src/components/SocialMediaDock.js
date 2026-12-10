@@ -7,6 +7,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { FaGithub, FaLinkedinIn, FaInstagram } from 'react-icons/fa';
 import { useState } from 'react';
 
@@ -27,6 +28,9 @@ const Tooltip = ({ children, text }) => {
 };
 
 export default function SocialMediaDock() {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/prompt-engineering')) return null;
+
   return (
     <div
       className="fixed left-6 top-1/2 -translate-y-1/2 z-50 
