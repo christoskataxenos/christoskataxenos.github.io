@@ -27,6 +27,10 @@ import {
   LuX,
   LuTriangleAlert,
   LuFileText,
+  LuArrowLeft,
+  LuArrowRight,
+  LuPlus,
+  LuCircleCheck,
 } from 'react-icons/lu';
 import {
   PROMPT_CATEGORIES,
@@ -55,6 +59,12 @@ const AI_CHAT_LINKS = [
   { name: 'Microsoft Copilot', url: 'https://copilot.microsoft.com/' },
   { name: 'ChatGPT', url: 'https://chatgpt.com/' },
   { name: 'Google Gemini', url: 'https://gemini.google.com/' },
+];
+
+const WIZARD_STEPS = [
+  { num: 1, label: 'Επιλογή θέματος' },
+  { num: 2, label: 'Συμπλήρωση' },
+  { num: 3, label: 'Αντιγραφή' },
 ];
 
 function subscribeTheme(callback) {
@@ -141,6 +151,12 @@ async function copyTextReliable(text) {
   return ok;
 }
 
+function scrollToTopSmooth() {
+  if (typeof window !== 'undefined') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 export default function PromptWorkbench() {
   const theme = useSyncExternalStore(
     subscribeTheme,
@@ -148,12 +164,15 @@ export default function PromptWorkbench() {
     getServerThemeSnapshot
   );
 
+  const [step, setStep] = useState(1);
   const [selectedCategoryId, setSelectedCategoryId] = useState(PROMPT_CATEGORIES[0].id);
   const [selectedPromptIds, setSelectedPromptIds] = useState({});
   const [fieldValues, setFieldValues] = useState(getInitialFieldValues);
   const [selectedRatioId, setSelectedRatioId] = useState('4:5');
   const [customRatioText, setCustomRatioText] = useState('');
-  const [showFullRules, setShowFullRules] = useState(false);
+  const [attemptedNext, setAttemptedNext] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showRawPrompt, setShowRawPrompt] = useState(false);
   const [ethicsOpen, setEthicsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -190,26 +209,66 @@ export default function PromptWorkbench() {
     );
   }, [activeCategory, selectedPromptIds]);
 
+  const coreFields = useMemo(
+    () => activePrompt.fields.filter((f) => !f.advanced),
+    [activePrompt]
+  );
+
+  const advancedFields = useMemo(
+    () => activePrompt.fields.filter((f) => f.advanced),
+    [activePrompt]
+  );
+
+  const primaryRatios = useMemo(
+    () => ASPECT_RATIO_OPTIONS.filter((o) => o.primary),
+    []
+  );
+
+  const secondaryRatios = useMemo(
+    () => ASPECT_RATIO_OPTIONS.filter((o) => !o.primary),
+    []
+  );
+
+  const aspectRatioOption = useMemo(
+    () => ASPECT_RATIO_OPTIONS.find((opt) => opt.id === selectedRatioId),
+    [selectedRatioId]
+  );
+
   const aspectRatioValue = useMemo(() => {
     if (selectedRatioId === 'custom') {
       return customRatioText.trim();
     }
-    const found = ASPECT_RATIO_OPTIONS.find((opt) => opt.id === selectedRatioId);
-    return found ? found.promptValue : '';
-  }, [selectedRatioId, customRatioText]);
+    return aspectRatioOption ? aspectRatioOption.promptValue : '';
+  }, [selectedRatioId, customRatioText, aspectRatioOption]);
 
-  const { contentBlock, rulesBlock, fullPrompt, missingRequired } = useMemo(
+  const { fullPrompt, missingRequired } = useMemo(
     () => buildPromptSections(activePrompt, fieldValues, aspectRatioValue),
     [activePrompt, fieldValues, aspectRatioValue]
   );
 
-  const handleSelectCategory = (categoryId) => {
+  const summaryItems = useMemo(() => {
+    const items = [];
+    for (const field of activePrompt.fields) {
+      const val = (fieldValues[field.key] ?? '').trim();
+      if (val) {
+        items.push({ key: field.key, label: field.label, value: val });
+      }
+    }
+    return items;
+  }, [activePrompt, fieldValues]);
+
+  const handleChooseCategory = (categoryId) => {
     setSelectedCategoryId(categoryId);
+    setAttemptedNext(false);
+    setShowAdvanced(false);
     setCopied(false);
+    setStep(2);
+    scrollToTopSmooth();
   };
 
   const handleSelectPrompt = (promptId) => {
     setSelectedPromptIds((prev) => ({ ...prev, [activeCategory.id]: promptId }));
+    setAttemptedNext(false);
     setCopied(false);
   };
 
@@ -227,6 +286,7 @@ export default function PromptWorkbench() {
       }
       return next;
     });
+    setAttemptedNext(false);
     setCopied(false);
   };
 
@@ -240,7 +300,39 @@ export default function PromptWorkbench() {
     });
     setSelectedRatioId('4:5');
     setCustomRatioText('');
+    setAttemptedNext(false);
     setCopied(false);
+  };
+
+  const handleGoToStep3 = () => {
+    if (missingRequired.length > 0) {
+      setAttemptedNext(true);
+      const firstMissing = activePrompt.fields.find(
+        (f) => f.required && !(fieldValues[f.key] ?? '').trim()
+      );
+      if (firstMissing && typeof document !== 'undefined') {
+        const el = document.getElementById(`pe-field-${activePrompt.id}-${firstMissing.key}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.focus();
+        }
+      }
+      return;
+    }
+
+    setAttemptedNext(false);
+    setCopied(false);
+    setShowRawPrompt(false);
+    setStep(3);
+    scrollToTopSmooth();
+  };
+
+  const handleStartNew = () => {
+    handleClearFields();
+    setShowAdvanced(false);
+    setShowRawPrompt(false);
+    setStep(1);
+    scrollToTopSmooth();
   };
 
   const handleCopyPrompt = async () => {
@@ -252,15 +344,107 @@ export default function PromptWorkbench() {
     }
     copyTimerRef.current = setTimeout(() => {
       setCopied(false);
-    }, 2600);
+    }, 3000);
+  };
+
+  const renderFieldInput = (field) => {
+    const value = fieldValues[field.key] ?? '';
+    const isMissingError = attemptedNext && field.required && !value.trim();
+    const markupWarning = hasForbiddenMarkup(value);
+    const inputId = `pe-field-${activePrompt.id}-${field.key}`;
+
+    return (
+      <div key={field.key}>
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <label
+            htmlFor={inputId}
+            className="text-sm font-semibold sm:text-base"
+            style={{ color: 'var(--pe-ink)' }}
+          >
+            {field.label}
+          </label>
+          {field.required && (
+            <span
+              className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+              style={{
+                backgroundColor: isMissingError ? 'var(--pe-urgent-soft)' : 'var(--pe-accent-soft)',
+                color: isMissingError ? 'var(--pe-urgent)' : 'var(--pe-accent)',
+              }}
+            >
+              Υποχρεωτικό
+            </span>
+          )}
+        </div>
+
+        {field.multiline ? (
+          <textarea
+            id={inputId}
+            rows={3}
+            value={value}
+            onChange={(e) => handleFieldChange(field.key, e.target.value)}
+            placeholder={field.placeholder}
+            className="w-full rounded-xl border px-4 py-3 text-base leading-relaxed transition-colors resize-y"
+            style={{
+              backgroundColor: 'var(--pe-surface-alt)',
+              borderColor:
+                isMissingError || markupWarning ? 'var(--pe-urgent)' : 'var(--pe-border-strong)',
+              color: 'var(--pe-ink)',
+            }}
+          />
+        ) : (
+          <input
+            id={inputId}
+            type="text"
+            value={value}
+            onChange={(e) => handleFieldChange(field.key, e.target.value)}
+            placeholder={field.placeholder}
+            className="w-full rounded-xl border px-4 py-3 text-base transition-colors"
+            style={{
+              backgroundColor: 'var(--pe-surface-alt)',
+              borderColor:
+                isMissingError || markupWarning ? 'var(--pe-urgent)' : 'var(--pe-border-strong)',
+              color: 'var(--pe-ink)',
+            }}
+          />
+        )}
+
+        {isMissingError && (
+          <p
+            className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold"
+            style={{ color: 'var(--pe-urgent)' }}
+          >
+            <LuTriangleAlert size={14} className="shrink-0" />
+            <span>Συμπλήρωσε αυτό το πεδίο για να συνεχίσεις.</span>
+          </p>
+        )}
+
+        {!isMissingError && field.hint && !markupWarning && (
+          <p className="mt-1.5 text-xs" style={{ color: 'var(--pe-ink-subtle)' }}>
+            {field.hint}
+          </p>
+        )}
+
+        {markupWarning && (
+          <p
+            className="mt-1.5 flex items-center gap-1.5 text-xs font-medium"
+            style={{ color: 'var(--pe-urgent)' }}
+          >
+            <LuTriangleAlert size={14} className="shrink-0" />
+            <span>
+              Μην βάζεις **, __ ή HTML tags — γράψε σκέτο κείμενο, το AI δίνει έμφαση μόνο του.
+            </span>
+          </p>
+        )}
+      </div>
+    );
   };
 
   const ActiveCategoryIcon = CATEGORY_ICONS[activeCategory.iconKey] ?? LuSparkles;
   const isDark = theme === 'dark';
 
   return (
-    <div className={`pe-root ${isDark ? 'pe-dark' : 'pe-light'} pb-24 lg:pb-12`}>
-      {/* Sticky Top Header */}
+    <div className={`pe-root ${isDark ? 'pe-dark' : 'pe-light'} pb-14`}>
+      {/* Minimal Sticky Top Header */}
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
@@ -268,52 +452,50 @@ export default function PromptWorkbench() {
           borderColor: 'var(--pe-border)',
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            onClick={() => {
+              setStep(1);
+              scrollToTopSmooth();
+            }}
+            className="flex min-w-0 items-center gap-2.5 text-left cursor-pointer"
+          >
             <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
               style={{
                 backgroundColor: 'var(--pe-accent-soft)',
                 borderColor: 'var(--pe-accent-border)',
                 color: 'var(--pe-accent)',
               }}
             >
-              <LuFileText size={20} />
+              <LuFileText size={18} />
             </div>
-            <div className="min-w-0">
-              <h1 className="truncate text-base font-bold tracking-tight sm:text-lg">
-                Οδηγός Prompts για Δημοσιογράφους
-              </h1>
-              <p
-                className="hidden truncate text-xs sm:block"
-                style={{ color: 'var(--pe-ink-muted)' }}
-              >
-                Διάλεξε θέμα, συμπλήρωσε τα πεδία &amp; αντέγραψε με 1 κλικ για το AI chat σου
-              </p>
-            </div>
-          </div>
+            <span className="truncate text-sm font-bold tracking-tight sm:text-base">
+              Οδηγός Prompts για Δημοσιογράφους
+            </span>
+          </button>
 
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setEthicsOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors sm:text-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
               style={{
                 backgroundColor: 'var(--pe-surface)',
                 borderColor: 'var(--pe-border)',
-                color: 'var(--pe-ink)',
+                color: 'var(--pe-ink-muted)',
               }}
             >
-              <LuShieldCheck size={16} style={{ color: 'var(--pe-accent)' }} />
-              <span className="hidden sm:inline">Κανόνες Δεοντολογίας</span>
-              <span className="sm:hidden">Δεοντολογία</span>
+              <LuShieldCheck size={15} style={{ color: 'var(--pe-accent)' }} />
+              <span>Δεοντολογία</span>
             </button>
 
             <button
               type="button"
               onClick={() => setStoredTheme(isDark ? 'light' : 'dark')}
               aria-label={isDark ? 'Εναλλαγή σε φωτεινό θέμα' : 'Εναλλαγή σε σκοτεινό θέμα'}
-              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm cursor-pointer"
+              className="inline-flex items-center justify-center rounded-lg border p-2 transition-colors cursor-pointer"
               style={{
                 backgroundColor: 'var(--pe-surface)',
                 borderColor: 'var(--pe-border)',
@@ -321,146 +503,191 @@ export default function PromptWorkbench() {
               }}
             >
               {isDark ? <LuSun size={16} /> : <LuMoon size={16} />}
-              <span className="hidden md:inline">{isDark ? 'Light' : 'Dark'}</span>
             </button>
-          </div>
-        </div>
-
-        {/* Mobile/Tablet Category Strip */}
-        <div
-          className="border-t px-4 py-2.5 lg:hidden"
-          style={{ borderColor: 'var(--pe-border)' }}
-        >
-          <div className="pe-scroll flex gap-2 overflow-x-auto pb-1">
-            {PROMPT_CATEGORIES.map((category) => {
-              const Icon = CATEGORY_ICONS[category.iconKey] ?? LuSparkles;
-              const isSelected = category.id === activeCategory.id;
-              const activeBg = category.isUrgent
-                ? 'var(--pe-urgent-soft)'
-                : 'var(--pe-accent-soft)';
-              const activeBorder = category.isUrgent
-                ? 'var(--pe-urgent-border)'
-                : 'var(--pe-accent-border)';
-              const activeInk = category.isUrgent ? 'var(--pe-urgent)' : 'var(--pe-accent)';
-
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  onClick={() => handleSelectCategory(category.id)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
-                  style={{
-                    backgroundColor: isSelected ? activeBg : 'var(--pe-surface)',
-                    borderColor: isSelected ? activeBorder : 'var(--pe-border)',
-                    color: isSelected ? activeInk : 'var(--pe-ink-muted)',
-                  }}
-                >
-                  <Icon size={14} />
-                  <span>{category.title}</span>
-                </button>
-              );
-            })}
           </div>
         </div>
       </header>
 
-      {/* Main Content Layout */}
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pt-6 sm:px-6 lg:flex-row lg:items-start">
-        {/* Desktop Sidebar */}
-        <aside className="hidden w-72 shrink-0 lg:block lg:sticky lg:top-24">
-          <div
-            className="rounded-2xl border p-3"
-            style={{
-              backgroundColor: 'var(--pe-surface)',
-              borderColor: 'var(--pe-border)',
-              boxShadow: 'var(--pe-shadow)',
-            }}
-          >
-            <div className="px-2 pb-2 pt-1">
-              <p
-                className="text-[11px] font-bold uppercase tracking-wider"
-                style={{ color: 'var(--pe-ink-subtle)' }}
-              >
-                Θεματικές Κατηγορίες ({PROMPT_CATEGORIES.length})
+      {/* Single-Column Guided Wizard Container */}
+      <div className="mx-auto max-w-3xl px-4 pt-6 sm:px-6">
+        {/* 3-Step Progress Bar */}
+        <nav aria-label="Βήματα οδηγού" className="mb-7">
+          <ol className="grid grid-cols-3 gap-2">
+            {WIZARD_STEPS.map((item) => {
+              const isCurrent = step === item.num;
+              const isCompleted = step > item.num;
+              const canClick = isCompleted;
+
+              return (
+                <li key={item.num}>
+                  <button
+                    type="button"
+                    disabled={!canClick}
+                    onClick={() => {
+                      if (!canClick) return;
+                      setStep(item.num);
+                      scrollToTopSmooth();
+                    }}
+                    className={`flex w-full items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                      canClick ? 'cursor-pointer' : 'cursor-default'
+                    }`}
+                    style={{
+                      backgroundColor: isCurrent
+                        ? 'var(--pe-accent-soft)'
+                        : 'var(--pe-surface)',
+                      borderColor: isCurrent
+                        ? 'var(--pe-accent-border)'
+                        : 'var(--pe-border)',
+                    }}
+                  >
+                    <span
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                      style={{
+                        backgroundColor: isCurrent
+                          ? 'var(--pe-accent)'
+                          : isCompleted
+                            ? 'var(--pe-success)'
+                            : 'var(--pe-surface-alt)',
+                        color: isCurrent || isCompleted ? '#ffffff' : 'var(--pe-ink-subtle)',
+                      }}
+                    >
+                      {isCompleted ? <LuCheck size={13} /> : item.num}
+                    </span>
+                    <span
+                      className="truncate text-xs font-semibold sm:text-sm"
+                      style={{
+                        color: isCurrent
+                          ? 'var(--pe-accent)'
+                          : isCompleted
+                            ? 'var(--pe-ink)'
+                            : 'var(--pe-ink-subtle)',
+                      }}
+                    >
+                      {item.label}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+
+        {/* STEP 1: Choose Topic */}
+        {step === 1 && (
+          <section className="space-y-5">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Τι θέλεις να φτιάξεις σήμερα;
+              </h1>
+              <p className="mt-1.5 text-sm sm:text-base" style={{ color: 'var(--pe-ink-muted)' }}>
+                Διάλεξε το θέμα της δημοσίευσής σου και θα σε καθοδηγήσουμε βήμα-βήμα.
               </p>
             </div>
 
-            <nav aria-label="Θεματικές Κατηγορίες" className="flex flex-col gap-1">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {PROMPT_CATEGORIES.map((category) => {
                 const Icon = CATEGORY_ICONS[category.iconKey] ?? LuSparkles;
-                const isSelected = category.id === activeCategory.id;
-                const activeBg = category.isUrgent
-                  ? 'var(--pe-urgent-soft)'
-                  : 'var(--pe-accent-soft)';
-                const activeBorder = category.isUrgent
-                  ? 'var(--pe-urgent-border)'
-                  : 'var(--pe-accent-border)';
-                const activeInk = category.isUrgent ? 'var(--pe-urgent)' : 'var(--pe-accent)';
 
                 return (
                   <button
                     key={category.id}
                     type="button"
-                    onClick={() => handleSelectCategory(category.id)}
-                    className="flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer"
+                    onClick={() => handleChooseCategory(category.id)}
+                    className="group flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all hover:translate-y-[-1px] cursor-pointer"
                     style={{
-                      backgroundColor: isSelected ? activeBg : 'transparent',
-                      borderColor: isSelected ? activeBorder : 'transparent',
+                      backgroundColor: 'var(--pe-surface)',
+                      borderColor: category.isUrgent
+                        ? 'var(--pe-urgent-border)'
+                        : 'var(--pe-border)',
+                      boxShadow: 'var(--pe-shadow)',
                     }}
                   >
                     <span
-                      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border"
                       style={{
-                        backgroundColor: isSelected
-                          ? 'var(--pe-surface)'
-                          : 'var(--pe-surface-alt)',
-                        borderColor: isSelected ? activeBorder : 'var(--pe-border)',
-                        color: isSelected ? activeInk : 'var(--pe-ink-muted)',
+                        backgroundColor: category.isUrgent
+                          ? 'var(--pe-urgent-soft)'
+                          : 'var(--pe-accent-soft)',
+                        borderColor: category.isUrgent
+                          ? 'var(--pe-urgent-border)'
+                          : 'var(--pe-accent-border)',
+                        color: category.isUrgent ? 'var(--pe-urgent)' : 'var(--pe-accent)',
                       }}
                     >
-                      <Icon size={16} />
+                      <Icon size={20} />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className="block truncate text-sm font-semibold"
-                        style={{
-                          color: isSelected ? activeInk : 'var(--pe-ink)',
-                        }}
-                      >
-                        {category.title}
-                      </span>
-                      <span
-                        className="mt-0.5 flex items-center justify-between text-xs"
-                        style={{ color: 'var(--pe-ink-subtle)' }}
-                      >
-                        <span className="truncate">{category.subtitle}</span>
-                        <span className="ml-2 shrink-0 font-medium">
-                          {category.prompts.length > 1
-                            ? `${category.prompts.length} formats`
-                            : '1 format'}
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className="text-base font-bold leading-snug"
+                          style={{ color: 'var(--pe-ink)' }}
+                        >
+                          {category.title}
                         </span>
-                      </span>
-                    </span>
+                        {category.isUrgent && (
+                          <span
+                            className="rounded-md px-2 py-0.5 text-[11px] font-bold"
+                            style={{
+                              backgroundColor: 'var(--pe-urgent-soft)',
+                              color: 'var(--pe-urgent)',
+                            }}
+                          >
+                            Έκτακτο
+                          </span>
+                        )}
+                        {category.noPhotoBadge && (
+                          <span
+                            className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                            style={{
+                              backgroundColor: 'var(--pe-surface-alt)',
+                              color: 'var(--pe-ink-subtle)',
+                            }}
+                          >
+                            Χωρίς φωτό
+                          </span>
+                        )}
+                      </div>
+                      <p
+                        className="mt-1 text-xs leading-relaxed sm:text-sm"
+                        style={{ color: 'var(--pe-ink-muted)' }}
+                      >
+                        {category.subtitle}
+                      </p>
+                    </div>
                   </button>
                 );
               })}
-            </nav>
-          </div>
-        </aside>
+            </div>
+          </section>
+        )}
 
-        {/* Center + Right Workspace */}
-        <div className="min-w-0 flex-1 space-y-6">
-          {/* Active Category Hero + Prompt Format Switcher */}
-          <section
-            className="rounded-2xl border p-5 sm:p-6"
-            style={{
-              backgroundColor: 'var(--pe-surface)',
-              borderColor: 'var(--pe-border)',
-              boxShadow: 'var(--pe-shadow)',
-            }}
-          >
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex items-start gap-3.5">
+        {/* STEP 2: Fill In Your Content */}
+        {step === 2 && (
+          <section className="space-y-5">
+            <button
+              type="button"
+              onClick={() => {
+                setStep(1);
+                scrollToTopSmooth();
+              }}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold transition-colors cursor-pointer"
+              style={{ color: 'var(--pe-accent)' }}
+            >
+              <LuArrowLeft size={16} />
+              <span>Αλλαγή θέματος</span>
+            </button>
+
+            {/* Selected Topic Banner */}
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5"
+              style={{
+                backgroundColor: 'var(--pe-surface)',
+                borderColor: 'var(--pe-border)',
+                boxShadow: 'var(--pe-shadow)',
+              }}
+            >
+              <div className="flex items-center gap-3">
                 <div
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border"
                   style={{
@@ -473,14 +700,12 @@ export default function PromptWorkbench() {
                     color: activeCategory.isUrgent ? 'var(--pe-urgent)' : 'var(--pe-accent)',
                   }}
                 >
-                  <ActiveCategoryIcon size={22} />
+                  <ActiveCategoryIcon size={21} />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                    {activeCategory.title}
-                  </h2>
-                  <p className="mt-1 text-sm" style={{ color: 'var(--pe-ink-muted)' }}>
-                    {activePrompt.description}
+                  <h1 className="text-lg font-bold sm:text-xl">{activeCategory.title}</h1>
+                  <p className="text-xs sm:text-sm" style={{ color: 'var(--pe-ink-muted)' }}>
+                    Γράψε τα στοιχεία που θέλεις να φαίνονται στην εικόνα.
                   </p>
                 </div>
               </div>
@@ -496,471 +721,469 @@ export default function PromptWorkbench() {
                 {activePrompt.hasPhotoIntegrity ? (
                   <>
                     <LuCamera size={14} style={{ color: 'var(--pe-accent)' }} />
-                    <span>Απαιτείται φωτογραφία</span>
+                    <span>Θα ανεβάσεις 1 φωτογραφία στο AI</span>
                   </>
                 ) : (
                   <>
                     <LuType size={14} style={{ color: 'var(--pe-accent)' }} />
-                    <span>Κάρτα κειμένου — χωρίς φωτογραφία</span>
+                    <span>Δεν χρειάζεται φωτογραφία</span>
                   </>
                 )}
               </span>
             </div>
 
+            {/* Style Picker (only if category has 2 styles) */}
             {activeCategory.prompts.length > 1 && (
-              <div className="mt-5 flex flex-wrap gap-2">
-                {activeCategory.prompts.map((prompt) => {
-                  const isActive = prompt.id === activePrompt.id;
-                  return (
-                    <button
-                      key={prompt.id}
-                      type="button"
-                      onClick={() => handleSelectPrompt(prompt.id)}
-                      className="rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm cursor-pointer"
-                      style={{
-                        backgroundColor: isActive
-                          ? 'var(--pe-accent)'
-                          : 'var(--pe-surface-alt)',
-                        borderColor: isActive ? 'var(--pe-accent)' : 'var(--pe-border)',
-                        color: isActive ? '#ffffff' : 'var(--pe-ink)',
-                      }}
-                    >
-                      {prompt.name}
-                    </button>
-                  );
-                })}
+              <div
+                className="rounded-2xl border p-4 sm:p-5"
+                style={{
+                  backgroundColor: 'var(--pe-surface)',
+                  borderColor: 'var(--pe-border)',
+                  boxShadow: 'var(--pe-shadow)',
+                }}
+              >
+                <p className="mb-3 text-sm font-bold" style={{ color: 'var(--pe-ink)' }}>
+                  Πώς θέλεις να φαίνεται;
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {activeCategory.prompts.map((prompt) => {
+                    const isSelected = prompt.id === activePrompt.id;
+                    return (
+                      <button
+                        key={prompt.id}
+                        type="button"
+                        onClick={() => handleSelectPrompt(prompt.id)}
+                        className="rounded-xl border p-3.5 text-left transition-colors cursor-pointer"
+                        style={{
+                          backgroundColor: isSelected
+                            ? 'var(--pe-accent-soft)'
+                            : 'var(--pe-surface-alt)',
+                          borderColor: isSelected
+                            ? 'var(--pe-accent-border)'
+                            : 'var(--pe-border)',
+                        }}
+                      >
+                        <span
+                          className="block text-sm font-bold"
+                          style={{
+                            color: isSelected ? 'var(--pe-accent)' : 'var(--pe-ink)',
+                          }}
+                        >
+                          {prompt.shortTitle ?? prompt.name}
+                        </span>
+                        <span
+                          className="mt-1 block text-xs leading-relaxed"
+                          style={{ color: 'var(--pe-ink-muted)' }}
+                        >
+                          {prompt.shortDesc ?? prompt.description}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
-          </section>
 
-          {/* Two-column Workbench Grid: Form (Left) + Output & Copy (Right) */}
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
-            {/* Step 1: Form Fields */}
-            <section
-              className="rounded-2xl border p-5 sm:p-6 xl:col-span-6"
+            {/* Main Simple Form Card */}
+            <div
+              className="rounded-2xl border p-5 sm:p-6 space-y-5"
               style={{
                 backgroundColor: 'var(--pe-surface)',
                 borderColor: 'var(--pe-border)',
                 boxShadow: 'var(--pe-shadow)',
               }}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b" style={{ borderColor: 'var(--pe-border)' }}>
-                <div>
-                  <span
-                    className="text-[11px] font-bold uppercase tracking-wider"
-                    style={{ color: 'var(--pe-accent)' }}
-                  >
-                    Βήμα 1
-                  </span>
-                  <h3 className="text-lg font-bold">Στοιχεία Άρθρου / Εικόνας</h3>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleFillExample}
-                    className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
-                    style={{
-                      backgroundColor: 'var(--pe-surface-alt)',
-                      borderColor: 'var(--pe-border)',
-                      color: 'var(--pe-ink)',
-                    }}
-                    title="Συμπλήρωσε ένα ενδεικτικό παράδειγμα"
-                  >
-                    <LuWandSparkles size={14} style={{ color: 'var(--pe-accent)' }} />
-                    <span>Παράδειγμα</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleClearFields}
-                    className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
-                    style={{
-                      backgroundColor: 'var(--pe-surface-alt)',
-                      borderColor: 'var(--pe-border)',
-                      color: 'var(--pe-ink-muted)',
-                    }}
-                    title="Επαναφορά πεδίων"
-                  >
-                    <LuRotateCcw size={14} />
-                    <span>Καθαρισμός</span>
-                  </button>
-                </div>
+              <div className="space-y-4">
+                {coreFields.map(renderFieldInput)}
               </div>
 
-              <div className="mt-5 space-y-4">
-                {activePrompt.fields.map((field) => {
-                  const value = fieldValues[field.key] ?? '';
-                  const markupWarning = hasForbiddenMarkup(value);
-                  const inputId = `pe-field-${activePrompt.id}-${field.key}`;
-
-                  return (
-                    <div key={field.key}>
-                      <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <label
-                          htmlFor={inputId}
-                          className="text-sm font-semibold"
-                          style={{ color: 'var(--pe-ink)' }}
-                        >
-                          {field.label}
-                        </label>
+              {/* Where will you post it? */}
+              <div className="pt-2">
+                <p className="mb-2.5 text-sm font-bold" style={{ color: 'var(--pe-ink)' }}>
+                  Πού θα το ανεβάσεις;
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {primaryRatios.map((option) => {
+                    const isSelected = selectedRatioId === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedRatioId(option.id);
+                          setCopied(false);
+                        }}
+                        className="rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer"
+                        style={{
+                          backgroundColor: isSelected
+                            ? 'var(--pe-accent-soft)'
+                            : 'var(--pe-surface-alt)',
+                          borderColor: isSelected
+                            ? 'var(--pe-accent-border)'
+                            : 'var(--pe-border)',
+                        }}
+                      >
                         <span
-                          className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                          className="block text-sm font-bold"
                           style={{
-                            backgroundColor: field.required
-                              ? 'var(--pe-accent-soft)'
-                              : 'var(--pe-surface-alt)',
-                            color: field.required
-                              ? 'var(--pe-accent)'
-                              : 'var(--pe-ink-subtle)',
+                            color: isSelected ? 'var(--pe-accent)' : 'var(--pe-ink)',
                           }}
                         >
-                          {field.required ? 'Υποχρεωτικό' : 'Προαιρετικό'}
+                          {option.label}
                         </span>
-                      </div>
-
-                      {field.multiline ? (
-                        <textarea
-                          id={inputId}
-                          rows={3}
-                          value={value}
-                          onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder={field.placeholder}
-                          className="w-full rounded-xl border px-3.5 py-2.5 text-sm leading-relaxed transition-colors resize-y"
-                          style={{
-                            backgroundColor: 'var(--pe-surface-alt)',
-                            borderColor: markupWarning
-                              ? 'var(--pe-urgent)'
-                              : 'var(--pe-border-strong)',
-                            color: 'var(--pe-ink)',
-                          }}
-                        />
-                      ) : (
-                        <input
-                          id={inputId}
-                          type="text"
-                          value={value}
-                          onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder={field.placeholder}
-                          className="w-full rounded-xl border px-3.5 py-2.5 text-sm transition-colors"
-                          style={{
-                            backgroundColor: 'var(--pe-surface-alt)',
-                            borderColor: markupWarning
-                              ? 'var(--pe-urgent)'
-                              : 'var(--pe-border-strong)',
-                            color: 'var(--pe-ink)',
-                          }}
-                        />
-                      )}
-
-                      {field.hint && !markupWarning && (
-                        <p className="mt-1 text-xs" style={{ color: 'var(--pe-ink-subtle)' }}>
-                          {field.hint}
-                        </p>
-                      )}
-
-                      {markupWarning && (
-                        <p
-                          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium"
-                          style={{ color: 'var(--pe-urgent)' }}
+                        <span
+                          className="mt-0.5 block text-xs"
+                          style={{ color: 'var(--pe-ink-muted)' }}
                         >
-                          <LuTriangleAlert size={14} className="shrink-0" />
-                          <span>
-                            Μην βάζεις **, __ ή HTML tags — γράψε σκέτο κείμενο, το AI δίνει
-                            έμφαση μόνο του.
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {/* Aspect Ratio / Platform Selector */}
-                <div className="pt-2">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold" style={{ color: 'var(--pe-ink)' }}>
-                      Πλατφόρμα / Αναλογία
-                    </span>
-                    <span
-                      className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
-                      style={{
-                        backgroundColor: 'var(--pe-surface-alt)',
-                        color: 'var(--pe-ink-subtle)',
-                      }}
-                    >
-                      Mobile-first
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2">
-                    {ASPECT_RATIO_OPTIONS.map((option) => {
-                      const isSelected = selectedRatioId === option.id;
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedRatioId(option.id);
-                            setCopied(false);
-                          }}
-                          className="rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer"
-                          style={{
-                            backgroundColor: isSelected
-                              ? 'var(--pe-accent-soft)'
-                              : 'var(--pe-surface-alt)',
-                            borderColor: isSelected
-                              ? 'var(--pe-accent-border)'
-                              : 'var(--pe-border)',
-                          }}
-                        >
-                          <span
-                            className="block text-xs font-bold"
-                            style={{
-                              color: isSelected ? 'var(--pe-accent)' : 'var(--pe-ink)',
-                            }}
-                          >
-                            {option.label}
-                          </span>
-                          <span
-                            className="block text-[11px]"
-                            style={{ color: 'var(--pe-ink-subtle)' }}
-                          >
-                            {option.sublabel}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {selectedRatioId === 'custom' && (
-                    <input
-                      type="text"
-                      value={customRatioText}
-                      onChange={(e) => {
-                        setCustomRatioText(e.target.value);
-                        if (copied) setCopied(false);
-                      }}
-                      placeholder="π.χ. 16:9 για εξώφυλλο άρθρου / YouTube"
-                      className="mt-2.5 w-full rounded-xl border px-3.5 py-2.5 text-sm"
-                      style={{
-                        backgroundColor: 'var(--pe-surface-alt)',
-                        borderColor: 'var(--pe-border-strong)',
-                        color: 'var(--pe-ink)',
-                      }}
-                    />
-                  )}
+                          {option.sublabel}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-            </section>
 
-            {/* Step 2: Live Final Prompt & Copy */}
-            <section
-              className="rounded-2xl border p-5 sm:p-6 xl:col-span-6 xl:sticky xl:top-24"
-              style={{
-                backgroundColor: 'var(--pe-surface)',
-                borderColor: 'var(--pe-border)',
-                boxShadow: 'var(--pe-shadow)',
-              }}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b" style={{ borderColor: 'var(--pe-border)' }}>
-                <div>
-                  <span
-                    className="text-[11px] font-bold uppercase tracking-wider"
-                    style={{ color: 'var(--pe-accent)' }}
-                  >
-                    Βήμα 2
-                  </span>
-                  <h3 className="text-lg font-bold">Τελικό Prompt προς Αντιγραφή</h3>
-                </div>
-
-                <span
-                  className="pe-mono rounded-lg border px-2.5 py-1 text-[11px] font-medium"
-                  style={{
-                    backgroundColor: 'var(--pe-surface-alt)',
-                    borderColor: 'var(--pe-border)',
-                    color: 'var(--pe-ink-subtle)',
-                  }}
-                >
-                  {fullPrompt.length} χαρακτήρες
-                </span>
-              </div>
-
-              {/* Missing required fields notice */}
-              {missingRequired.length > 0 && (
-                <div
-                  className="mt-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs"
-                  style={{
-                    backgroundColor: 'var(--pe-warn-bg)',
-                    borderColor: 'var(--pe-warn-border)',
-                    color: 'var(--pe-warn-ink)',
-                  }}
-                >
-                  <LuTriangleAlert size={16} className="mt-0.5 shrink-0" />
-                  <div>
-                    <span className="font-semibold">Υποχρεωτικά πεδία που λείπουν: </span>
-                    <span>{missingRequired.join(', ')}</span>
-                  </div>
-                </div>
-              )}
-
-              {/* Primary One-Click Copy Button */}
-              <div className="mt-4">
+              {/* Collapsible Optional / Advanced Drawer */}
+              <div className="border-t pt-4" style={{ borderColor: 'var(--pe-border)' }}>
                 <button
                   type="button"
-                  onClick={handleCopyPrompt}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold text-white shadow-sm transition-all cursor-pointer"
-                  style={{
-                    backgroundColor: copied ? 'var(--pe-success)' : 'var(--pe-accent)',
-                  }}
+                  onClick={() => setShowAdvanced((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold sm:text-sm cursor-pointer"
+                  style={{ color: 'var(--pe-ink-muted)' }}
                 >
-                  {copied ? (
-                    <>
-                      <LuCheck size={18} />
-                      <span>Αντιγράφηκε! Κάνε paste στο AI chat σου</span>
-                    </>
-                  ) : (
-                    <>
-                      <LuCopy size={18} />
-                      <span>Αντιγραφή Τελικού Prompt</span>
-                    </>
-                  )}
+                  {showAdvanced ? <LuChevronUp size={16} /> : <LuPlus size={16} />}
+                  <span>Περισσότερες επιλογές (προαιρετικά)</span>
                 </button>
 
-                {activePrompt.hasPhotoIntegrity && (
-                  <p
-                    className="mt-2.5 flex items-center gap-1.5 text-xs"
-                    style={{ color: 'var(--pe-ink-muted)' }}
-                  >
-                    <LuCamera size={14} className="shrink-0" style={{ color: 'var(--pe-accent)' }} />
-                    <span>
-                      Μην ξεχάσεις να ανεβάσεις/επισυνάψεις τη φωτογραφία σου μαζί με το prompt στο
-                      AI chat.
-                    </span>
-                  </p>
+                {showAdvanced && (
+                  <div className="mt-4 space-y-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleFillExample}
+                        className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                        style={{
+                          backgroundColor: 'var(--pe-surface-alt)',
+                          borderColor: 'var(--pe-border)',
+                          color: 'var(--pe-ink)',
+                        }}
+                      >
+                        <LuWandSparkles size={14} style={{ color: 'var(--pe-accent)' }} />
+                        <span>Γέμισε ένα παράδειγμα</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleClearFields}
+                        className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                        style={{
+                          backgroundColor: 'var(--pe-surface-alt)',
+                          borderColor: 'var(--pe-border)',
+                          color: 'var(--pe-ink-muted)',
+                        }}
+                      >
+                        <LuRotateCcw size={14} />
+                        <span>Καθαρισμός</span>
+                      </button>
+                    </div>
+
+                    {advancedFields.length > 0 && (
+                      <div className="space-y-4">{advancedFields.map(renderFieldInput)}</div>
+                    )}
+
+                    {/* Secondary aspect ratios */}
+                    <div>
+                      <p className="mb-2 text-xs font-semibold" style={{ color: 'var(--pe-ink-muted)' }}>
+                        Άλλες αναλογίες εικόνας
+                      </p>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {secondaryRatios.map((option) => {
+                          const isSelected = selectedRatioId === option.id;
+                          return (
+                            <button
+                              key={option.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedRatioId(option.id);
+                                setCopied(false);
+                              }}
+                              className="rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer"
+                              style={{
+                                backgroundColor: isSelected
+                                  ? 'var(--pe-accent-soft)'
+                                  : 'var(--pe-surface-alt)',
+                                borderColor: isSelected
+                                  ? 'var(--pe-accent-border)'
+                                  : 'var(--pe-border)',
+                              }}
+                            >
+                              <span
+                                className="block text-xs font-bold"
+                                style={{
+                                  color: isSelected ? 'var(--pe-accent)' : 'var(--pe-ink)',
+                                }}
+                              >
+                                {option.label}
+                              </span>
+                              <span
+                                className="block text-[11px]"
+                                style={{ color: 'var(--pe-ink-subtle)' }}
+                              >
+                                {option.sublabel}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {selectedRatioId === 'custom' && (
+                        <input
+                          type="text"
+                          value={customRatioText}
+                          onChange={(e) => {
+                            setCustomRatioText(e.target.value);
+                            if (copied) setCopied(false);
+                          }}
+                          placeholder="π.χ. 16:9 για εξώφυλλο άρθρου / YouTube"
+                          className="mt-2.5 w-full rounded-xl border px-4 py-2.5 text-sm"
+                          style={{
+                            backgroundColor: 'var(--pe-surface-alt)',
+                            borderColor: 'var(--pe-border-strong)',
+                            color: 'var(--pe-ink)',
+                          }}
+                        />
+                      )}
+                    </div>
+                  </div>
                 )}
               </div>
+            </div>
 
-              {/* Quick AI Chat Links */}
+            {/* Primary Step 2 -> Step 3 Button */}
+            <button
+              type="button"
+              onClick={handleGoToStep3}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-bold text-white shadow-sm transition-colors cursor-pointer"
+              style={{ backgroundColor: 'var(--pe-accent)' }}
+            >
+              <span>Συνέχεια — Φτιάξε το Prompt</span>
+              <LuArrowRight size={18} />
+            </button>
+          </section>
+        )}
+
+        {/* STEP 3: Ready to Copy & Paste into AI Chat */}
+        {step === 3 && (
+          <section className="space-y-5">
+            {/* Joyful Confirmation Card */}
+            <div
+              className="rounded-2xl border p-5 sm:p-7 space-y-6"
+              style={{
+                backgroundColor: 'var(--pe-surface)',
+                borderColor: 'var(--pe-border)',
+                boxShadow: 'var(--pe-shadow)',
+              }}
+            >
+              <div className="flex items-start gap-3.5">
+                <div
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                  style={{
+                    backgroundColor: 'var(--pe-success-soft)',
+                    color: 'var(--pe-success)',
+                  }}
+                >
+                  <LuCircleCheck size={24} />
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+                    Το prompt σου είναι έτοιμο!
+                  </h1>
+                  <p className="mt-1 text-sm" style={{ color: 'var(--pe-ink-muted)' }}>
+                    {activeCategory.title}
+                    {activeCategory.prompts.length > 1
+                      ? ` • ${activePrompt.shortTitle ?? activePrompt.name}`
+                      : ''}
+                  </p>
+                </div>
+              </div>
+
+              {/* Human-readable Summary Card */}
               <div
-                className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2.5"
+                className="rounded-xl border p-4 space-y-2.5"
                 style={{
                   backgroundColor: 'var(--pe-surface-alt)',
                   borderColor: 'var(--pe-border)',
                 }}
               >
-                <span className="text-xs font-semibold" style={{ color: 'var(--pe-ink-muted)' }}>
-                  Άνοιγμα AI Chat:
-                </span>
-                {AI_CHAT_LINKS.map((chat) => (
-                  <a
-                    key={chat.name}
-                    href={chat.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors"
-                    style={{
-                      backgroundColor: 'var(--pe-surface)',
-                      borderColor: 'var(--pe-border)',
-                      color: 'var(--pe-ink)',
-                    }}
-                  >
-                    <span>{chat.name}</span>
-                    <LuExternalLink size={12} style={{ color: 'var(--pe-ink-subtle)' }} />
-                  </a>
+                {summaryItems.map((item) => (
+                  <div key={item.key} className="text-sm">
+                    <span className="font-semibold" style={{ color: 'var(--pe-ink-muted)' }}>
+                      {item.label}:{' '}
+                    </span>
+                    <span className="font-medium" style={{ color: 'var(--pe-ink)' }}>
+                      {item.value}
+                    </span>
+                  </div>
                 ))}
+                {aspectRatioValue && (
+                  <div className="text-sm">
+                    <span className="font-semibold" style={{ color: 'var(--pe-ink-muted)' }}>
+                      Μέγεθος:{' '}
+                    </span>
+                    <span className="font-medium" style={{ color: 'var(--pe-ink)' }}>
+                      {aspectRatioValue}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              {/* Live Prompt Preview Box */}
-              <div
-                className="mt-4 overflow-hidden rounded-xl border"
+              {/* Huge One-Click Copy Button */}
+              <button
+                type="button"
+                onClick={handleCopyPrompt}
+                className="flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-bold text-white shadow-sm transition-colors cursor-pointer"
                 style={{
-                  backgroundColor: 'var(--pe-code-bg)',
-                  borderColor: 'var(--pe-border)',
+                  backgroundColor: copied ? 'var(--pe-success)' : 'var(--pe-accent)',
                 }}
               >
-                <div
-                  className="flex items-center justify-between border-b px-3.5 py-2 text-xs"
+                {copied ? (
+                  <>
+                    <LuCheck size={20} />
+                    <span>Αντιγράφηκε! Τώρα άνοιξε το AI chat σου</span>
+                  </>
+                ) : (
+                  <>
+                    <LuCopy size={20} />
+                    <span>Αντιγραφή Prompt</span>
+                  </>
+                )}
+              </button>
+
+              {/* Clear 3-Step Visual Instructions */}
+              <div
+                className="rounded-xl border p-4 space-y-3"
+                style={{
+                  backgroundColor: 'var(--pe-accent-soft)',
+                  borderColor: 'var(--pe-accent-border)',
+                }}
+              >
+                <p className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--pe-accent)' }}>
+                  Τι κάνεις τώρα;
+                </p>
+
+                <ol className="space-y-2.5 text-sm" style={{ color: 'var(--pe-ink)' }}>
+                  <li className="flex items-start gap-2">
+                    <span className="font-bold" style={{ color: 'var(--pe-accent)' }}>1.</span>
+                    <span>Πάτα <strong>«Αντιγραφή Prompt»</strong> παραπάνω.</span>
+                  </li>
+                  <li className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold" style={{ color: 'var(--pe-accent)' }}>2.</span>
+                    <span>Άνοιξε το AI chat σου:</span>
+                    <span className="flex flex-wrap gap-2">
+                      {AI_CHAT_LINKS.map((chat) => (
+                        <a
+                          key={chat.name}
+                          href={chat.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors"
+                          style={{
+                            backgroundColor: 'var(--pe-surface)',
+                            borderColor: 'var(--pe-border)',
+                            color: 'var(--pe-ink)',
+                          }}
+                        >
+                          <span>{chat.name}</span>
+                          <LuExternalLink size={12} style={{ color: 'var(--pe-ink-subtle)' }} />
+                        </a>
+                      ))}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="font-bold" style={{ color: 'var(--pe-accent)' }}>3.</span>
+                    {activePrompt.hasPhotoIntegrity ? (
+                      <span>
+                        <strong>Ανέβασε τη φωτογραφία σου</strong> στο chat και κάνε{' '}
+                        <strong>Επικόλληση (Paste)</strong> το κείμενο που αντέγραψες!
+                      </span>
+                    ) : (
+                      <span>
+                        Κάνε <strong>Επικόλληση (Paste)</strong> το κείμενο που αντέγραψες και πάτα
+                        αποστολή!
+                      </span>
+                    )}
+                  </li>
+                </ol>
+              </div>
+
+              {/* Footer Actions */}
+              <div
+                className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+                style={{ borderColor: 'var(--pe-border)' }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep(2);
+                    scrollToTopSmooth();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--pe-surface-alt)',
+                    borderColor: 'var(--pe-border)',
+                    color: 'var(--pe-ink)',
+                  }}
+                >
+                  <LuArrowLeft size={15} />
+                  <span>Διόρθωση στοιχείων</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleStartNew}
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
                   style={{
                     backgroundColor: 'var(--pe-surface-alt)',
                     borderColor: 'var(--pe-border)',
                     color: 'var(--pe-ink-muted)',
                   }}
                 >
-                  <span className="font-semibold">Προεπισκόπηση Περιεχομένου</span>
-                  <span>Σταθεροί κανόνες: πάντα ενεργοί</span>
-                </div>
-
-                <pre
-                  className="pe-mono pe-scroll max-h-64 overflow-y-auto whitespace-pre-wrap break-words p-3.5 text-xs leading-relaxed"
-                  style={{ color: 'var(--pe-ink)' }}
-                >
-                  {contentBlock}
-                </pre>
-
-                <div className="border-t" style={{ borderColor: 'var(--pe-border)' }}>
-                  <button
-                    type="button"
-                    onClick={() => setShowFullRules((prev) => !prev)}
-                    className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer"
-                    style={{
-                      backgroundColor: 'var(--pe-surface-alt)',
-                      color: 'var(--pe-ink-muted)',
-                    }}
-                  >
-                    <span>
-                      {showFullRules
-                        ? 'Απόκρυψη σταθερών κανόνων & τελικού ελέγχου'
-                        : 'Εμφάνιση πλήρους prompt (μαζί με όλους τους κανόνες)'}
-                    </span>
-                    {showFullRules ? <LuChevronUp size={16} /> : <LuChevronDown size={16} />}
-                  </button>
-
-                  {showFullRules && (
-                    <pre
-                      className="pe-mono pe-scroll max-h-72 overflow-y-auto whitespace-pre-wrap break-words border-t p-3.5 text-[11px] leading-relaxed"
-                      style={{
-                        borderColor: 'var(--pe-border)',
-                        color: 'var(--pe-ink-muted)',
-                      }}
-                    >
-                      {rulesBlock}
-                    </pre>
-                  )}
-                </div>
+                  <LuRotateCcw size={15} />
+                  <span>Νέα δημοσίευση</span>
+                </button>
               </div>
-            </section>
-          </div>
-        </div>
-      </div>
+            </div>
 
-      {/* Mobile Sticky Bottom Copy Bar */}
-      <div
-        className="fixed bottom-0 left-0 right-0 z-30 border-t px-4 py-3 backdrop-blur-md lg:hidden"
-        style={{
-          backgroundColor: 'var(--pe-header-bg)',
-          borderColor: 'var(--pe-border)',
-        }}
-      >
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-xs font-bold" style={{ color: 'var(--pe-ink)' }}>
-              {activeCategory.title}
-            </p>
-            <p className="truncate text-[11px]" style={{ color: 'var(--pe-ink-subtle)' }}>
-              {activePrompt.name}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleCopyPrompt}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-sm cursor-pointer"
-            style={{
-              backgroundColor: copied ? 'var(--pe-success)' : 'var(--pe-accent)',
-            }}
-          >
-            {copied ? <LuCheck size={16} /> : <LuCopy size={16} />}
-            <span>{copied ? 'Αντιγράφηκε!' : 'Αντιγραφή Prompt'}</span>
-          </button>
-        </div>
+            {/* Quiet Optional Raw Prompt Inspector */}
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => setShowRawPrompt((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+                style={{ color: 'var(--pe-ink-subtle)' }}
+              >
+                <span>
+                  {showRawPrompt
+                    ? 'Απόκρυψη πλήρους κειμένου prompt'
+                    : 'Προβολή πλήρους κειμένου prompt (για προχωρημένους)'}
+                </span>
+                {showRawPrompt ? <LuChevronUp size={14} /> : <LuChevronDown size={14} />}
+              </button>
+
+              {showRawPrompt && (
+                <pre
+                  className="pe-mono pe-scroll mt-3 max-h-80 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border p-4 text-left text-xs leading-relaxed"
+                  style={{
+                    backgroundColor: 'var(--pe-surface)',
+                    borderColor: 'var(--pe-border)',
+                    color: 'var(--pe-ink-muted)',
+                  }}
+                >
+                  {fullPrompt}
+                </pre>
+              )}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Ethics & Quick Guide Modal */}
@@ -982,11 +1205,14 @@ export default function PromptWorkbench() {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 pb-4 border-b" style={{ borderColor: 'var(--pe-border)' }}>
+            <div
+              className="flex items-start justify-between gap-3 border-b pb-4"
+              style={{ borderColor: 'var(--pe-border)' }}
+            >
               <div className="flex items-center gap-2.5">
                 <LuShieldCheck size={22} style={{ color: 'var(--pe-accent)' }} />
                 <h2 id="pe-ethics-title" className="text-lg font-bold">
-                  Κανόνες Δεοντολογίας &amp; Οδηγίες Χρήσης
+                  Κανόνες Δεοντολογίας
                 </h2>
               </div>
               <button
@@ -1014,7 +1240,10 @@ export default function PromptWorkbench() {
                     borderColor: 'var(--pe-border)',
                   }}
                 >
-                  <p className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--pe-accent)' }}>
+                  <p
+                    className="text-xs font-bold uppercase tracking-wide"
+                    style={{ color: 'var(--pe-accent)' }}
+                  >
                     {rule.title}
                   </p>
                   <p className="mt-1 text-sm" style={{ color: 'var(--pe-ink)' }}>
@@ -1022,29 +1251,6 @@ export default function PromptWorkbench() {
                   </p>
                 </div>
               ))}
-            </div>
-
-            <div
-              className="mt-5 rounded-xl border p-4"
-              style={{
-                backgroundColor: 'var(--pe-accent-soft)',
-                borderColor: 'var(--pe-accent-border)',
-              }}
-            >
-              <p className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--pe-accent)' }}>
-                Πώς χρησιμοποιείται σε 3 βήματα
-              </p>
-              <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs sm:text-sm" style={{ color: 'var(--pe-ink)' }}>
-                <li>Διάλεξε τη θεματική κατηγορία και το format που ταιριάζει στην ανάρτηση.</li>
-                <li>
-                  Συμπλήρωσε μόνο όσα πεδία χρειάζεσαι — τα κενά προαιρετικά πεδία παραλείπονται
-                  αυτόματα.
-                </li>
-                <li>
-                  Πάτα <strong>Αντιγραφή Τελικού Prompt</strong> και κάνε paste στο Microsoft
-                  Copilot, ChatGPT ή Gemini (μαζί με την αυθεντική φωτογραφία).
-                </li>
-              </ol>
             </div>
 
             <div className="mt-5 flex justify-end">
