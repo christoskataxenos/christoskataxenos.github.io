@@ -62,6 +62,34 @@ function getServerThemeSnapshot() {
   return 'light';
 }
 
+function subscribeDisplayMode(callback) {
+  if (typeof window === 'undefined') return () => {};
+  const mql = window.matchMedia('(display-mode: standalone)');
+  mql.addEventListener?.('change', callback);
+  return () => mql.removeEventListener?.('change', callback);
+}
+
+function getStandaloneSnapshot() {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function getIosSnapshot() {
+  if (typeof navigator === 'undefined') return false;
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+
+function getFalseSnapshot() {
+  return false;
+}
+
+function subscribeNoop() {
+  return () => {};
+}
+
 function setStoredTheme(nextTheme) {
   if (typeof window === 'undefined') return;
   try {
@@ -135,6 +163,18 @@ export default function PromptWorkbench() {
     getServerThemeSnapshot
   );
 
+  const isStandalone = useSyncExternalStore(
+    subscribeDisplayMode,
+    getStandaloneSnapshot,
+    getFalseSnapshot
+  );
+
+  const isIosSafari = useSyncExternalStore(
+    subscribeNoop,
+    getIosSnapshot,
+    getFalseSnapshot
+  );
+
   const [step, setStep] = useState(1);
   const [selectedCategoryId, setSelectedCategoryId] = useState(PROMPT_CATEGORIES[0].id);
   const [selectedPromptIds, setSelectedPromptIds] = useState({});
@@ -145,9 +185,38 @@ export default function PromptWorkbench() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showRawPrompt, setShowRawPrompt] = useState(false);
   const [ethicsOpen, setEthicsOpen] = useState(false);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker
+      .register('/prompt-engineering-sw.js', { scope: '/prompt-engineering' })
+      .catch(() => {
+        // Ignore registration errors on unsupported environments
+      });
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleBeforeInstall = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    const handleAppInstalled = () => {
+      setDeferredPrompt(null);
+      setInstallHelpOpen(false);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -158,15 +227,16 @@ export default function PromptWorkbench() {
   }, []);
 
   useEffect(() => {
-    if (!ethicsOpen) return;
+    if (!ethicsOpen && !installHelpOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setEthicsOpen(false);
+        setInstallHelpOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [ethicsOpen]);
+  }, [ethicsOpen, installHelpOpen]);
 
   const activeCategory = useMemo(
     () => PROMPT_CATEGORIES.find((c) => c.id === selectedCategoryId) ?? PROMPT_CATEGORIES[0],
@@ -308,6 +378,24 @@ export default function PromptWorkbench() {
     }, 3000);
   };
 
+  const handleInstallClick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try {
+        await deferredPrompt.userChoice;
+      } catch {
+        // Ignore prompt dismissal errors
+      }
+      setDeferredPrompt(null);
+      return;
+    }
+    if (isIosSafari) {
+      setInstallHelpOpen(true);
+    }
+  };
+
+  const canInstall = !isStandalone && (Boolean(deferredPrompt) || isIosSafari);
+
   const renderFieldInput = (field) => {
     const value = fieldValues[field.key] ?? '';
     const isMissingError = attemptedNext && field.required && !value.trim();
@@ -378,6 +466,16 @@ export default function PromptWorkbench() {
           </button>
 
           <div className="flex items-center gap-3">
+            {canInstall && (
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="pe-text-btn"
+              >
+                Εγκατάσταση
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setEthicsOpen(true)}
@@ -773,6 +871,59 @@ export default function PromptWorkbench() {
               <button
                 type="button"
                 onClick={() => setEthicsOpen(false)}
+                className="pe-primary-btn"
+              >
+                Κλείσιμο
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* iOS Home Screen Install Guide Modal */}
+      {installHelpOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pe-install-title"
+          className="pe-modal-backdrop"
+          onClick={() => setInstallHelpOpen(false)}
+        >
+          <div className="pe-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-3 pb-4">
+              <h2 id="pe-install-title" className="pe-serif text-xl font-bold">
+                Προσθήκη στην αρχική οθόνη
+              </h2>
+              <button
+                type="button"
+                onClick={() => setInstallHelpOpen(false)}
+                aria-label="Κλείσιμο παραθύρου"
+                className="pe-icon-btn"
+              >
+                <LuX size={16} />
+              </button>
+            </div>
+
+            <div className="pe-modal-rule">
+              <p className="text-sm">
+                1. Πάτησε το εικονίδιο <strong>Κοινοποίηση</strong> στο κάτω μέρος του Safari.
+              </p>
+            </div>
+            <div className="pe-modal-rule">
+              <p className="text-sm">
+                2. Επίλεξε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong>.
+              </p>
+            </div>
+            <div className="pe-modal-rule">
+              <p className="text-sm">
+                3. Πάτησε <strong>«Προσθήκη»</strong> για να εμφανιστεί το εικονίδιο στο κινητό σου.
+              </p>
+            </div>
+
+            <div className="mt-5">
+              <button
+                type="button"
+                onClick={() => setInstallHelpOpen(false)}
                 className="pe-primary-btn"
               >
                 Κλείσιμο
