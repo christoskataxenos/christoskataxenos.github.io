@@ -1,4 +1,11 @@
-const name='private-austria-v2'
-self.oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(['./','./index.html','./app.js','./auth-lib.js','./manifest.webmanifest','./192.png','./512.png','./lake.webp'])).then(()=>self.skipWaiting()))
-self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('private-austria-')&&k!==name).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))
-self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(name).then(async c=>await c.match(e.request,{ignoreSearch:true})||fetch(e.request)))}
+const name='private-austria-v3'
+self.oninstall=e=>e.waitUntil((async()=>{
+ const c=await caches.open(name)
+ await c.addAll(['./','./index.html','./auth-lib.js','./app.js','./manifest.webmanifest','./192.png','./512.png','./lake.webp'].map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})))
+ await self.skipWaiting()
+})())
+self.onactivate=e=>e.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith('private-austria-')&&k!==name)await caches.delete(k)
+ await self.clients.claim()
+})())
+self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(fetch(e.request,{cache:'no-cache'}).catch(()=>caches.open(name).then(c=>c.match(e.request,{ignoreSearch:true}))))}
