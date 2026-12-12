@@ -23,12 +23,13 @@ article{min-width:0}section{border-bottom:1px solid var(--line);padding:17px 0}s
 .month{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin:15px 0}.month span,.month b{font-size:13px;padding:8px 0;color:#6b7981}.month button{background:#e2e8e6;position:relative;padding:9px 0}.month .chosen{background:#172f42;color:white}.month .now{outline:2px solid #bc6946}.marked:after{content:'';position:absolute;bottom:3px;left:45%;background:#c87647;width:5px;height:5px;border-radius:50%}article{overflow-wrap:anywhere}#appointment input[type=time]{flex:0 0 110px}nav{overflow-x:auto}@media(max-width:500px){nav button{font-size:clamp(11px,3vw,13px)}}aside{position:relative}</style></head>
 <body><header><b>Austria</b><button id="options">Η εφαρμογή μας ↗</button></header>
 <main><div class="hero"><small id="dates"></small><h1>Χριστούγεννα<br><em>στην Αυστρία</em></h1><div>Σάλτσμπουργκ · Χάλστατ · Βιέννη</div></div>
-<nav></nav><div id="view"></div><footer class="between"><span id="status">Απαιτείται σύνδεση</span><button id="settings">Εισαγωγή / εξαγωγή</button></footer></main>
+<section id="gate" style="max-width:430px;margin:36px auto"><small>ΙΔΙΩΤΙΚΟ ΤΑΞΙΔΙ</small><h2>Καλώς ήρθες</h2><form id="login"><label>Email<input style="display:block;width:100%;margin:8px 0 16px" type="email" autocomplete="email" required id="email"></label><label id="codeLabel" hidden>Κωδικός από το email<input style="display:block;width:100%;margin:8px 0" id="code" inputmode="numeric" pattern="[0-9]{6,10}" autocomplete="one-time-code"></label><button class="primary" id="go">Αποστολή κωδικού</button><button type="button" id="again" hidden>Άλλο email / επανάληψη</button></form><p id="message" role="status">Μόνο για τους δύο ταξιδιώτες.</p></section>
+<div id="inside" hidden><div class="between"><span id="sync" role="status"></span><button id="logout">Αποσύνδεση</button></div><nav></nav><div id="view"></div><footer class="between"><span id="status">Απαιτείται σύνδεση</span><button id="settings">Εισαγωγή / εξαγωγή</button></footer></div></main>
 <dialog><div class="between"><h3>Η εφαρμογή μας</h3><button id="close" class="arrow" aria-label="Κλείσιμο">×</button></div>
 <p>Στο Chrome για Android ανοίξτε ⋮ και επιλέξτε «Προσθήκη στην αρχική οθόνη» και εγκατάσταση. Στο iPhone, Safari → Κοινή χρήση → Προσθήκη στην οθόνη Αφετηρίας.</p>
 <button hidden id="install" class="primary">Εγκατάσταση</button>
-<h3>Τα δεδομένα μας</h3><p>Κάθε κινητό κρατά δικό του αντίγραφο. Μετά την εγκατάσταση ανοίξτε την εφαρμογή και εισαγάγετε το ιδιωτικό αρχείο JSON. Δεν υπάρχει αυτόματος συγχρονισμός.</p>
-<label class="btn">Εισαγωγή αρχείου<input type="file" id="file" accept=".json,application/json" class="hide"></label>
-<button class="btn" id="backup">Εξαγωγή αντιγράφου</button>
-<p class="muted">Κρατήστε το αρχείο ιδιωτικό. Αν διαγράψετε τα δεδομένα του ιστοτόπου, θα χαθούν οι αλλαγές. Οι χάρτες και οι εξωτερικοί σύνδεσμοι χρειάζονται σύνδεση.</p></dialog>
-<script src="./app.js"></script></body></html>
+<h3>Τα δεδομένα μας</h3><p>Οι αλλαγές μοιράζονται με το δεύτερο κινητό μέσω Supabase. Χρειάζεται σύνδεση στο διαδίκτυο.</p>
+<div id="exports" hidden><label class="btn">Εισαγωγή αρχείου<input type="file" id="file" accept=".json,application/json" class="hide"></label>
+<button class="btn" id="backup">Εξαγωγή αντιγράφου</button></div>
+<p class="muted">Η εισαγωγή αντικαθιστά τα κοινά δεδομένα. Κρατήστε το αντίγραφο ιδιωτικό.</p></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><script src="./app.js"></script></body></html>

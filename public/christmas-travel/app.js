@@ -1,17 +1,74 @@
 const $=s=>document.querySelector(s), key='at-trip-v1'
-const days=[
-['Σάλτσμπουργκ','Τα πρώτα φώτα','07:30|Αναχώρηση|Υπολογίστε 5–6 ώρες με στάση. Αφήστε τις αποσκευές και ζητήστε Guest Mobility Ticket.|Salzburg Austria','14:30|Στοές της Getreidegasse|Καφές και βόλτα στην παλιά πόλη.|Getreidegasse Salzburg','16:15|Χριστουγεννιάτικη αγορά|Από τη Residenzplatz προς την Domplatz.|Domplatz Salzburg','18:30|Δείπνο και ποτάμι|Περάστε από τη Makartsteg για τη θέα στο κάστρο.|Makartsteg Salzburg'],
-['Σάλτσμπουργκ','Μουσική στο κάστρο','10:00|Mirabell|Περπατήστε στους κήπους και περάστε τη γέφυρα προς την παλιά πόλη.|Mirabell Salzburg','12:00|Μεσημεριανό|Κοντά στην Kapitelplatz.|Kapitelplatz Salzburg','14:00|Hohensalzburg|Ανάβαση με FestungsBahn. Μείνετε για τα πνευστά στην αυλή στις 15:30.|Festungsbahn Salzburg','17:00|Augustiner Bräu|Ή διαλέξτε ένα ήσυχο τραπέζι κοντά στον καθεδρικό.|Augustiner Bräu Mülln'],
-['Χάλστατ','Μια στάση στη λίμνη','07:30|Έλεγχος καιρού|Πρωινό και αναχώρηση μέσω Bad Ischl. Αν έχει πάγο προτιμήστε την A1 κατευθείαν για Βιέννη.|Bad Ischl','09:30|P2 ή P1|Ακολουθήστε τις πινακίδες στάθμευσης. Κρατήστε τα τιμαλφή μαζί σας.|P2 Hallstatt','10:00|Παραλίμνια βόλτα|Marktplatz, θέα από τη Gosaumühlstraße και ζεστός καφές.|Hallstatt Classic Village Viewpoint','12:15|Για Βιέννη|Μία στάση για φαγητό. Αφήστε τις βαλίτσες πριν πάτε στο P+R.|Vienna Austria','17:30|P+R Hütteldorf|Εβδομαδιαία κάρτα την πρώτη ημέρα. Επιστροφή με U4 προς Heiligenstadt.|Deutschordenstraße 3a Wien'],
-['Βιέννη','Στα στενά του Spittelberg','10:00|Stephansdom|Graben, Kohlmarkt και οι αυλές του Hofburg.|Stephansplatz Wien','12:00|Prunksaal|Μισή ώρα στην Εθνική Βιβλιοθήκη ή το μουσείο της Σίσσυ.|Josefsplatz Wien','13:00|Μεσημεριανό|Καθίστε για καφέ με την ησυχία σας.|Hofburg Wien','16:00|Spittelberg|Περάστε από το MuseumsQuartier προς τα φωτισμένα δρομάκια.|Spittelberggasse Wien'],
-['Βιέννη','Στους κήπους του Schönbrunn','09:00|U4 προς Hütteldorf|Κατεβείτε στη στάση Schönbrunn. Φτάστε 20 λεπτά πριν από την κράτηση.|Schönbrunn U4 Wien','10:00|Το παλάτι|Επιλέξτε Palace Ticket ή τη σύντομη επίσκεψη State Apartments.|Schönbrunn Palace','11:30|Κήποι και φαγητό|Αφήστε τη Gloriette αν γλιστράει. Το τρενάκι έχει χειμερινή παύση.|Gloriette Wien','14:30|Αγορά του παλατιού|Μείνετε για τα φώτα. Επιστροφή με U4 προς Heiligenstadt.|Schönbrunn Palace'],
-['Βιέννη','Μια βόλτα την παραμονή','10:30|Karlskirche|Περπατήστε από την πλατεία προς την Όπερα.|Karlskirche Wien','11:30|Ταράτσα Albertina|Η Όπερα από ψηλά, δίπλα στην είσοδο του μουσείου.|Albertina Wien','12:30|Νωρίς για φαγητό|Επιστροφή γύρω στις 14:30 για ξεκούραση.','18:30|Δείπνο για δύο|Ελέγξτε την επιβεβαίωση του εστιατορίου.'],
-['Βιέννη','Χριστούγεννα στη Βιέννη','12:00|Ringstraße|Αργό πρωινό και καφές στο κέντρο. Αν βρέχει, διαλέξτε την Albertina.|Albertina Wien','15:30|Rathausplatz|Βόλτα στην αγορά και επιστροφή γύρω στις 16:45.|Rathausplatz Wien','18:30|Γιορτινό δείπνο|Μόνο με επιβεβαιωμένο τραπέζι.'],
-['Βιέννη','Το «Φιλί» και μια τελευταία βόλτα','10:00|Upper Belvedere|Κλείστε ώρα για τον Klimt ή επιλέξτε μόνο τους κήπους.|Oberes Belvedere Wien','13:00|Μεγάλο μεσημεριανό|Αφήστε το απόγευμα ελεύθερο.','17:00|Η αγαπημένη μας γωνιά|Επιστρέψτε εκεί που περάσατε καλύτερα. Ετοιμάστε αποσκευές απόψε.'],
-['Επιστροφή','Στον δρόμο για το σπίτι','08:00|Παραλαβή αυτοκινήτου|U4 προς Hütteldorf. Κρατήστε 45–60 λεπτά για παραλαβή και επιστροφή.|P+R Hütteldorf Wien','09:00|Check-out και αναχώρηση|Ελέγξτε την κίνηση και βάλτε κατευθείαν το σπίτι στην πλοήγηση.','11:00|Μικρή στάση|Ξεκούραση και έλεγχος καυσίμων.','13:00|Φαγητό και ανεφοδιασμός|Προβλέψτε περίπου 7–8,5 ώρες συνολικά, ανάλογα με τις συνθήκες.']]
+let days=[]
 const tasks=['Βινιέτα και έλεγχος πινακίδας','Επιβεβαίωση δείπνου παραμονής','Επιβεβαίωση δείπνου Χριστουγέννων','Ώρα εισόδου Schönbrunn','Απόφαση για Belvedere','Έγγραφα, δίπλωμα και οδική βοήθεια','Χειμερινά λάστιχα και εξοπλισμός','Χάρτες εκτός σύνδεσης','Guest Mobility Ticket','Δύο κάρτες WienMobil','Εβδομαδιαίο P+R','Νερό και σνακ πριν τις αργίες']
-let s={version:1,start:'',notes:{},checked:[],hotels:[],budget:[],expenses:[],...JSON.parse(localStorage.getItem(key)||'{}')}
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{alert('Δεν έγινε αποθήκευση. Εξαγάγετε αντίγραφο.')}} 
+const api='https://mnjgkwxdlydpdjoyqmgy.supabase.co'
+const pub='sb_publishable_t6Plaf2HC5SmW2a8WO7Ymg_UBPv4TJp'
+const authClient=window.supabase?.createClient(api,pub,{auth:{storageKey:'christmas-travel-auth',detectSessionInUrl:false}})
+const msg=t=>$('#message').textContent=t
+let revision=0,dirty=false,busy=false,gen=0,timer,active=false
+let s={notes:{},checked:[],expenses:[],budget:[],hotels:[],start:''}
+const statusText=t=>$('#sync').textContent=t
+function save(){
+ dirty=true;gen++;statusText('Αποθήκευση…');clearTimeout(timer);timer=setTimeout(sync,550)
+}
+function safe(v){return v&&typeof v.notes==='object'&&v.notes&&Array.isArray(v.checked)&&typeof v.start==='string'&&(!v.start||/^\d{4}-\d\d-\d\d$/.test(v.start)&&Number.isFinite(Date.parse(v.start)))&&Array.isArray(v.hotels)&&v.hotels.every(a=>Array.isArray(a)&&a.every(x=>typeof x==='string'))&&[v.expenses,v.budget].every(a=>Array.isArray(a)&&a.every(r=>Array.isArray(r)&&Number.isFinite(r[1])))&&Array.isArray(v.events||[])&&(v.events||[]).every(r=>Array.isArray(r)&&Number.isInteger(r[0])&&typeof r[1]==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r[1])&&typeof r[2]==='string')}
+async function sync(){
+ if(!active||busy)return
+ busy=true
+ try{
+ const editing=()=>['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)
+ const write=dirty,g=gen
+ if(!write&&editing())return
+ let table=authClient.from('christmas_trip')
+ const {data,error}=await(write?table.update({data:s,revision:revision+1}).eq('id',1).eq('revision',revision).select('revision'):table.select('revision,data').eq('id',1))
+ if(error)throw error
+ if(!data.length){
+ if(!write){await logout();return}
+ clearTimeout(timer);busy=false
+ if(confirm('Έγινε αλλαγή από άλλη συσκευή. ΟΚ για φόρτωση της κοινής έκδοσης και απόρριψη των μη αποθηκευμένων αλλαγών. Ακύρωση για εξαγωγή του δικού σου αντιγράφου.')){location.reload()}else{active=false;statusText('Σύγκρουση · Εξαγωγή και ανανέωση σελίδας')}
+ return
+ }
+ const row=data[0]
+ if(write){revision=row.revision;dirty=gen!==g}
+ else if(!dirty&&!editing()&&revision!==row.revision&&safe(row.data)){revision=row.revision;s=row.data;render()}
+ statusText(dirty?'Αποθήκευση…':'✓ Συγχρονισμένο')
+ }catch{statusText('Χωρίς συγχρονισμό · Θα ξαναδοκιμάσω')}finally{busy=false}
+}
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
+async function logout(){active=false;await authClient.auth.signOut({scope:'local'});dirty=false;location.reload()}
+$('#logout').onclick=()=>{if(!dirty||confirm('Υπάρχουν μη αποθηκευμένες αλλαγές. Αποσύνδεση;'))logout()}
+async function enter(){
+ const {data,error}=await authClient.from('christmas_trip').select('*').eq('id',1).maybeSingle()
+ if(error){msg('Δεν φορτώθηκε το ταξίδι. Ελέγξτε τη σύνδεση και ανανεώστε.');return}
+ if(!data||!safe(data.data)){await authClient.auth.signOut({scope:'local'});msg('Δεν υπάρχει πρόσβαση στο ταξίδι.');return}
+ days=data.itinerary;s=data.data;revision=data.revision;day=inTrip()?current():0;active=true
+ $('#gate').hidden=true;$('#inside').hidden=false;$('#exports').hidden=false
+ statusText('✓ Συγχρονισμένο');render()
+}
+$('#again').onclick=()=>location.reload()
+$('#login').onsubmit=async e=>{
+ e.preventDefault();$('#go').disabled=true
+ const email=$('#email').value.trim().toLowerCase()
+ try{
+ if($('#codeLabel').hidden){
+ let res=await fetch(api+'/functions/v1/christmas-login',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({email})})
+ if(!res.ok){msg(res.status===429?'Περίμενε πριν ζητήσεις νέο κωδικό.':'Η αποστολή email δεν είναι διαθέσιμη.');return}
+ $('#codeLabel').hidden=$('#again').hidden=false;$('#email').readOnly=true;$('#code').required=true;$('#code').focus();$('#go').textContent='Σύνδεση';msg('Αν έχεις πρόσβαση, έλεγξε το email σου.')
+ }else{
+ const {error}=await authClient.auth.verifyOtp({email,token:$('#code').value.trim(),type:'email'})
+ if(error){msg('Ο κωδικός είναι λάθος ή έχει λήξει.');return}
+ await enter()
+ }
+ }catch{msg('Έλεγξε τη σύνδεση και δοκίμασε ξανά.')}finally{$('#go').disabled=false}
+}
+async function boot(){
+ if(!authClient){msg('Απαιτείται σύνδεση για είσοδο. Ανανέωσε τη σελίδα.');$('#go').disabled=true;return}
+ authClient.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&active){active=false;dirty=false;location.reload()}})
+ const {data}=await authClient.auth.getSession()
+ if(data.session)await enter()
+ setInterval(()=>{if(!document.hidden)sync()},12000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden||dirty)sync()})
+}
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const euro=n=>n.toLocaleString('el-GR',{style:'currency',currency:'EUR'}),sum=a=>a.reduce((n,r)=>n+Number(r[1]),0)
 const clock=()=>new Date().toLocaleString('sv-SE',{timeZone:'Europe/Vienna'}),today=()=>clock().slice(0,10)
@@ -35,7 +92,7 @@ function budget(){return `<h2>Έξοδα για δύο</h2><p>Καταγράψα
 ${['expenses','budget'].map((k,i)=>'<h3>'+['Πληρωμές','Προβλέψεις'][i]+'</h3>'+s[k].map(([t,v],j)=>`<section class="between"><span>${esc(t)}</span><div class="row price">${euro(v)}<button data-remove="${k}:${j}" aria-label="Διαγραφή">×</button></div></section>`).join('')).join('')}`}
 function checklist(){return '<h2>Πριν φύγουμε</h2><p>'+s.checked.length+' από '+tasks.length+' έτοιμα</p><progress value="'+s.checked.length+'" max="'+tasks.length+'"></progress>'+tasks.map((v,i)=>`<label class="row"><input type="checkbox" data-task="${i}" ${s.checked.includes(i)?'checked':''}>${v}</label>`).join('')}
 function info(){return '<h2>Η διαδρομή μας</h2>'+s.hotels.map(([t,address,details])=>'<section><h3>'+esc(t)+'</h3>'+esc(address)+'<p>'+esc(details)+'</p>'+map(address)+'</section>').join('')+`
-<section><b>Ημερομηνία αναχώρησης</b> <input aria-label="Αναχώρηση" type="date" id="start" value="${esc(s.start)}"><p>Η μέρα αλλάζει αυτόματα με την ώρα της Βιέννης. Για τα ξενοδοχεία και το κόστος εισαγάγετε το ιδιωτικό αρχείο από την «Εφαρμογή μας».</p></section>
+<section><b>Ημερομηνία αναχώρησης</b> <input aria-label="Αναχώρηση" type="date" id="start" value="${esc(s.start)}"><p>Η μέρα αλλάζει αυτόματα με την ώρα της Βιέννης. Οι αλλαγές ισχύουν και για τους δύο ταξιδιώτες.</p></section>
 <section><h3>Στον δρόμο</h3><p>Δεκαήμερη ψηφιακή βινιέτα με έναρξη την ημέρα αναχώρησης. Ελέγξτε χώρα και αριθμό κυκλοφορίας. Έκτακτη ανάγκη 112 · Οδική βοήθεια Αυστρίας 120.</p><a href="https://shop.asfinag.at/">ASFINAG</a> · <a href="https://evidenz.asfinag.at/">Έλεγχος ισχύος</a> · <a href="https://verkehrsinfo.asfinag.at/">Κίνηση</a></section>
 <section><h3>Στάθμευση και μετακινήσεις</h3><p>Σάλτσμπουργκ • Ζητήστε Guest Mobility Ticket στη ρεσεψιόν. Βιέννη • 7 Tage Digital WIEN για κάθε άτομο. Στο P+R Hütteldorf ζητήστε μειωμένη Wochenkarte την πρώτη μέρα με την κάρτα Wiener Linien. U4 στο επίπεδο 4.</p><a href="https://shop.wienmobil.at/">WienMobil</a> · <a href="https://www.bestinparking.com/de/at/garage/park-ride-huetteldorf">P+R</a> · <a href="https://www.hallstatt.net/parken-in-hallstatt/pkw/">Hallstatt</a></section>
 <section><h3>Εισιτήρια και αγορές</h3><a href="https://www.festung-hohensalzburg.at/de/ihr-besuch/tickets">Κάστρο</a> · <a href="https://www.schoenbrunn.at/en/">Schönbrunn</a> · <a href="https://www.belvedere.at/en/visit">Belvedere</a> · <a href="https://www.onb.ac.at/museen/prunksaal/oeffnungszeiten/">Prunksaal</a> · <a href="https://www.christkindlmarkt.at/">Rathausplatz</a></section>`}
@@ -60,14 +117,14 @@ $('#options').onclick=$('#settings').onclick=()=>dialog.showModal()
 $('#close').onclick=()=>dialog.close()
 $('#backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='Austria-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('#file').onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text())
-if((v.events!==undefined&&(!Array.isArray(v.events)||!v.events.every(a=>Array.isArray(a)&&a.length===3&&Number.isInteger(a[0])&&typeof a[1]==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(a[1])&&typeof a[2]==='string')))||v.version!==1||!v.notes||typeof v.notes!=='object'||!Array.isArray(v.checked)||!Array.isArray(v.hotels)||!v.hotels.every(a=>Array.isArray(a)&&a.every(x=>typeof x==='string'))||typeof v.start!=='string'||(v.start&&isNaN(Date.parse(v.start)))||![v.budget,v.expenses].every(a=>Array.isArray(a)&&a.every(r=>Array.isArray(r)&&Number.isFinite(r[1]))))throw Error()
-if(confirm('Αντικατάσταση των τοπικών στοιχείων με αυτό το αρχείο;')){s=v;save();location.reload()}}catch{alert('Μη έγκυρο αρχείο ταξιδιού.')}e.target.value=''}
+if(!safe(v)||(v.events!==undefined&&(!Array.isArray(v.events)||!v.events.every(a=>Array.isArray(a)&&a.length===3&&Number.isInteger(a[0])&&typeof a[1]==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(a[1])&&typeof a[2]==='string')))||v.version!==1||!v.notes||typeof v.notes!=='object'||!Array.isArray(v.checked)||!Array.isArray(v.hotels)||!v.hotels.every(a=>Array.isArray(a)&&a.every(x=>typeof x==='string'))||typeof v.start!=='string'||(v.start&&isNaN(Date.parse(v.start)))||![v.budget,v.expenses].every(a=>Array.isArray(a)&&a.every(r=>Array.isArray(r)&&Number.isFinite(r[1]))))throw Error()
+if(confirm('Αντικατάσταση των κοινών στοιχείων και στις δύο συσκευές με αυτό το αρχείο;')){s=v;save();dialog.close();render()}}catch{alert('Μη έγκυρο αρχείο ταξιδιού.')}e.target.value=''}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('#install').hidden=false;$('#install').onclick=()=>{e.prompt();$('#install').hidden=true}})
 let last=clock().slice(0,16)
-function update(){let t=clock().slice(0,16);if(last===t)return;last=t;if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){last='';return}if(follow&&inTrip())day=current();if((!tab||tab===4)&&inTrip())render()}
+function update(){if(!active)return;let t=clock().slice(0,16);if(last===t)return;last=t;if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){last='';return}if(follow&&inTrip())day=current();if((!tab||tab===4)&&inTrip())render()}
 setInterval(update,15000);document.addEventListener('visibilitychange',update)
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('#status').textContent='✓ Διαθέσιμο εκτός σύνδεσης').catch(()=>{})
-render()
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('#status').textContent='Απαιτείται σύνδεση').catch(()=>{})
+boot()
 
 addEventListener('scroll',()=>$('.hero').style.setProperty('--shift',Math.min(scrollY*.08,8)+'px'),{passive:true})
 function iso(i){return new Date(Date.parse(s.start)+86400000*i).toISOString().slice(0,10)}
