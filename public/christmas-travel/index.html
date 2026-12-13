@@ -104,6 +104,34 @@ label.row{padding:4px 0;font-size:14px}
 }
 @media(max-height:700px){.hero div,.hero small{display:none}.hero{padding-block:6px}.hero h1{font-size:21px}header{height:38px}aside button{padding-block:5px}}
 @media(max-height:490px){main:has(#inside:not([hidden])) .hero{display:none}}
+
+/* Leave room for all nine dates before growing the landscape. */
+@media(min-width:721px) and (min-height:701px){
+ .hero{height:clamp(112px,calc(70dvh - 390px),360px);padding:0 3.4%;display:flex;flex-direction:column;justify-content:center;gap:4px}
+ .hero:after{background-position:center,right clamp(46%,var(--pos,52%),60%);transform:scale(1.035)}
+ .hero h1{font-size:clamp(31px,4vw,40px)}
+ aside button{padding-block:clamp(6px,calc(2vh - 7px),17px)}
+}
+@media(min-width:721px) and (min-height:820px){
+ .hero h1 br{display:block}
+ .hero h1{font-size:min(5.2vw,5.4dvh,60px);line-height:1.04}
+ .hero div{font-size:15px}
+ .hero:after{background-image:linear-gradient(90deg,#e7e8e2 35%,transparent 60%),url(lake.webp)}
+ .stop p{font-size:15px;line-height:1.42;max-width:62ch}
+ .stop[open] summary{padding-bottom:2px}
+ .stop[open] a{display:inline-block;margin-top:3px}
+}
+@media(min-width:721px) and (min-height:980px){
+ .hero{gap:10px}
+ .pane0 h2{font-size:36px;margin:10px 0 16px}
+ .stop summary{min-height:51px}
+ aside button{min-height:clamp(54px,5.5dvh,70px)}
+}
+@media(max-width:720px) and (min-height:721px){
+ .hero{height:clamp(110px,calc(46dvh - 220px),200px);display:flex;flex-direction:column;justify-content:center}
+ .hero h1{font-size:clamp(24px,6.6vw,34px)}
+ .hero:after{background-position:center,right clamp(46%,var(--pos,52%),60%);background-size:cover,max(78%,265px) auto}
+}
 </style></head>
 <body><header><b>Austria</b><button id="options">Μενού ↗</button></header>
 <main><div class="hero"><span class="sunlight" aria-hidden="true"></span><small id="dates"></small><h1>Χριστούγεννα <br><em>στην Αυστρία</em></h1><div>Σάλτσμπουργκ · Χάλστατ · Βιέννη</div></div>

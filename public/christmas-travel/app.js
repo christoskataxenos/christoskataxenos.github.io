@@ -117,6 +117,13 @@ $('#view').innerHTML=[plan,checklist,budget,info,calendar][tab]()
  $('#view').className='pane'+tab
  if(tab===4&&s.start)$('.picker').open=!matchMedia('(max-width:720px)').matches
 $('.hero').style.setProperty('--pos',(day*5+32)+'%')
+if(tab===0 && matchMedia('(min-width:721px) and (min-height:820px)').matches){
+ const pane=$('#view')
+ for(const stop of pane.querySelectorAll('.stop')){
+  stop.open=true
+  if(pane.scrollHeight>pane.clientHeight){stop.open=false;break}
+ }
+}
 let a=$('aside');if(a)a.scrollLeft=$('aside .on').offsetLeft-a.offsetLeft-a.clientWidth/2+45
 
 }
