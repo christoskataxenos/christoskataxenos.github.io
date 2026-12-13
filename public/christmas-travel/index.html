@@ -6,19 +6,19 @@
 *{box-sizing:border-box}body{margin:0;color:#172f42;background:#faf9f4;font:16px/1.53 system-ui,sans-serif;--red:#953e2b;--line:#d6dcd9}
 header,main,nav{max-width:1060px;margin:auto;padding:0 24px}header,.row,nav,.between{display:flex;align-items:center;gap:12px}header,.between{justify-content:space-between}header{height:68px}header b{font:italic 23px Georgia,serif}header b:before{content:'✳';margin-right:10px;color:var(--red)}
 button,input,textarea,select{font:inherit;color:inherit}button,.btn{border:none;background:none;cursor:pointer;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px}button:hover,.btn:hover{background:#e3e7e5}button:disabled{opacity:.3;cursor:auto}.primary,.primary:hover{color:white;background:#172f42}
-.hero{background:#e7e8e2;position:relative;overflow:hidden;border-radius:20px;padding:46px 38px;isolation:isolate}.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#e7e8e2 31%,transparent 62%),url(lake.webp) right 48% / 65% auto no-repeat;z-index:-1}
+.hero{background:#e7e8e2;position:relative;overflow:hidden;border-radius:20px;padding:46px 38px;isolation:isolate}.hero:after{content:'';position:absolute;z-index:-1}
 h1,h2,h3{font:normal 36px/1.12 Georgia,serif;margin:10px 0 16px}h1{font-size:clamp(38px,5vw,62px);letter-spacing:-.04em}em,small,a{color:var(--red)}small{font-size:12px;letter-spacing:.08em;font-weight:700}h3{font-size:23px}a{font-weight:600;font-size:14px;text-underline-offset:4px}p{margin:6px 0 15px;color:#465964}
 nav{padding:0;gap:24px;border-bottom:1px solid var(--line);margin:12px 0 24px}nav button{padding:15px 3px;border-radius:0;border-bottom:3px solid transparent}nav .on{color:var(--red);border-color:currentColor}
 .grid{display:grid;grid-template-columns:260px 1fr;gap:48px}aside button{display:flex;width:100%;text-align:left;gap:16px;padding:14px;align-items:center}aside b{font:22px Georgia}aside .on{background:#172f42;color:white}
 article{min-width:0}section{border-bottom:1px solid var(--line);padding:17px 0}section.row{align-items:flex-start}time{font-variant-numeric:tabular-nums;color:var(--red);font-weight:bold;font-size:14px;padding-top:3px;min-width:53px}section p{margin:3px 0 5px}input,textarea,select{background:white;border:1px solid #bec9cd;border-radius:9px;padding:10px;max-width:100%;min-width:0;font-size:16px}textarea{width:100%;min-height:90px}input[type=checkbox]{accent-color:#172f42;width:21px;height:21px;flex-shrink:0}label.row{padding:13px 0;border-bottom:1px solid var(--line)}label:has(:checked){text-decoration:line-through;color:#68787d}progress{width:100%;accent-color:var(--red)}footer{margin:42px 0;padding:16px 0;border-top:1px solid var(--line);color:#516570;font-size:13px}.wrap{flex-wrap:wrap}.muted{color:#536872;font-size:14px}.arrow{font-size:21px;background:#e8ebe6;min-width:44px;padding:7px}.price{white-space:nowrap}dialog{border:none;border-radius:16px;padding:24px;max-width:min(460px,94vw);color:inherit}dialog::backdrop{background:#10243699}.btn{display:inline-block;background:#e6ebe7;margin:4px 2px}.hide{display:none}form{margin:18px 0}form input{flex:1}
-@media(max-width:720px){header,main{padding:0 16px}header{height:57px}.hero{padding:21px 20px 118px}.hero:after{background:linear-gradient(#e7e8e2 37%,transparent 68%),url(lake.webp) center 67% / cover no-repeat}.hero h1{font-size:36px;margin:6px 0}.hero div{font-size:13px}nav{gap:0;justify-content:space-between;margin-bottom:16px}nav button{font-size:13px;padding:13px 1px}.grid{display:block}aside{display:flex;overflow:auto;gap:7px;margin-bottom:20px;scrollbar-width:none}aside button{background:#edece6;flex:none;width:auto;display:block;text-align:center;padding:7px 12px;font-size:11px}aside b{display:block;font-size:20px}h2{font-size:27px}.row{gap:9px}section p{font-size:15px}header button{font-size:12px}.arrow{min-width:39px}.between{gap:6px}}
+@media(max-width:720px){header,main{padding:0 16px}header{height:57px}.hero{padding:21px 20px 118px}.hero h1{font-size:36px;margin:6px 0}.hero div{font-size:13px}nav{gap:0;justify-content:space-between;margin-bottom:16px}nav button{font-size:13px;padding:13px 1px}.grid{display:block}aside{display:flex;overflow:auto;gap:7px;margin-bottom:20px;scrollbar-width:none}aside button{background:#edece6;flex:none;width:auto;display:block;text-align:center;padding:7px 12px;font-size:11px}aside b{display:block;font-size:20px}h2{font-size:27px}.row{gap:9px}section p{font-size:15px}header button{font-size:12px}.arrow{min-width:39px}.between{gap:6px}}
 
-.hero:after{background-position:center,right var(--pos,48%);transition:background-position 1.3s ease;transform:translateY(var(--shift,0px)) scale(1.13)}
+
 .hero:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/72px 82px,radial-gradient(circle,#fff9 1.5px,transparent 2.5px) 0 0/128px 123px;mask-image:linear-gradient(100deg,transparent 28%,black);animation:snow 24s linear infinite}
 @keyframes snow{to{background-position:72px 246px,-128px 246px}}
 
 .next{background:linear-gradient(90deg,#f6e5d7,transparent);padding-left:12px;border-left:3px solid var(--red)}
-@media(max-width:720px){.hero:after{background-position:center,center calc(48% + var(--pos,48%) / 3)}}
+
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important;transform:none!important}}
 .month{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin:15px 0}.month span,.month b{font-size:13px;padding:8px 0;color:#6b7981}.month button{background:#e2e8e6;position:relative;padding:9px 0}.month .chosen{background:#172f42;color:white}.month .now{outline:2px solid #bc6946}.marked:after{content:'';position:absolute;bottom:3px;left:45%;background:#c87647;width:5px;height:5px;border-radius:50%}article{overflow-wrap:anywhere}#appointment input[type=time]{flex:0 0 110px}nav{overflow-x:auto}@media(max-width:500px){nav button{font-size:clamp(11px,3vw,13px)}}aside{position:relative}
 /* Winter light and editorial typography */
@@ -26,7 +26,7 @@ article{min-width:0}section{border-bottom:1px solid var(--line);padding:17px 0}s
 .sunlight{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 82% 24%,#ffdeb07a,transparent 34%);opacity:.55}
 @media(max-width:720px){.sunlight{background:radial-gradient(ellipse at 74% 66%,#ffdea85e,transparent 35%)}}
 @keyframes lift{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-@keyframes focusLake{from{opacity:.12;transform:scale(1.22)}}
+
 @keyframes light{0%,100%{opacity:.32}50%{opacity:.95}}
 @keyframes dissolve{to{opacity:0;transform:translateY(-5px) scale(.996)}}
 @keyframes appear{from{opacity:0;transform:translateY(10px) scale(.996)}}
@@ -87,7 +87,7 @@ details[open]{padding-bottom:9px}
 header,main{padding-inline:12px}
 header{height:41px}header b{font-size:19px}
 .hero{padding:10px 14px}
-.hero:after{background-image:linear-gradient(90deg,#e7e8e2 30%,#e7e8e2cc 49%,transparent 80%),url(lake.webp);background-size:cover,75% auto;background-position:center,right var(--pos,48%)}
+
 .hero h1 br{display:block}.hero h1{font-size:23px}
 .hero div{display:none}.hero small{font-size:10px;letter-spacing:0}
 aside{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:4px}
@@ -108,7 +108,7 @@ label.row{padding:4px 0;font-size:14px}
 /* Leave room for all nine dates before growing the landscape. */
 @media(min-width:721px) and (min-height:701px){
  .hero{height:clamp(112px,calc(70dvh - 390px),360px);padding:0 3.4%;display:flex;flex-direction:column;justify-content:center;gap:4px}
- .hero:after{background-position:center,right clamp(46%,var(--pos,52%),60%);transform:scale(1.035)}
+ 
  .hero h1{font-size:clamp(31px,4vw,40px)}
  aside button{padding-block:clamp(6px,calc(2vh - 7px),17px)}
 }
@@ -116,7 +116,7 @@ label.row{padding:4px 0;font-size:14px}
  .hero h1 br{display:block}
  .hero h1{font-size:min(5.2vw,5.4dvh,60px);line-height:1.04}
  .hero div{font-size:15px}
- .hero:after{background-image:linear-gradient(90deg,#e7e8e2 35%,transparent 60%),url(lake.webp)}
+ 
  .stop p{font-size:15px;line-height:1.42;max-width:62ch}
  .stop[open] summary{padding-bottom:2px}
  .stop[open] a{display:inline-block;margin-top:3px}
@@ -130,8 +130,25 @@ label.row{padding:4px 0;font-size:14px}
 @media(max-width:720px) and (min-height:721px){
  .hero{height:clamp(110px,calc(46dvh - 220px),200px);display:flex;flex-direction:column;justify-content:center}
  .hero h1{font-size:clamp(24px,6.6vw,34px)}
- .hero:after{background-position:center,right clamp(46%,var(--pos,52%),60%);background-size:cover,max(78%,265px) auto}
+ 
 }
+
+/* Keep both the skyline and the waterline in frame. */
+.hero{background:#eae5da}
+.hero:after{
+ inset:0 0 auto auto;height:100%;width:auto;aspect-ratio:3/2;
+ background:url('./winter-village.png') right center / contain no-repeat;
+ mask-image:linear-gradient(to right,transparent,#000 38%);
+ transform:translateY(var(--shift,0px));transform-origin:72% center
+}
+@keyframes focusLake{from{opacity:.12;transform:scale(1.035)}}
+@media(max-width:720px){
+ .hero{max-height:47vw}
+ .hero:after{mask-image:linear-gradient(to right,transparent 3%,#000 46%)}
+ .hero h1{font-size:clamp(20px,6.35vw,32px)}
+ .hero small{font-size:clamp(9px,2.7vw,12px)}
+}
+@media(min-width:721px){.hero{max-height:42vw}}
 </style></head>
 <body><header><b>Austria</b><button id="options">Μενού ↗</button></header>
 <main><div class="hero"><span class="sunlight" aria-hidden="true"></span><small id="dates"></small><h1>Χριστούγεννα <br><em>στην Αυστρία</em></h1><div>Σάλτσμπουργκ · Χάλστατ · Βιέννη</div></div>

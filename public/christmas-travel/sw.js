@@ -1,7 +1,7 @@
-const name='private-austria-v6'
+const name='private-austria-v7'
 self.oninstall=e=>e.waitUntil((async()=>{
  const c=await caches.open(name)
- await c.addAll(['./','./index.html','./auth-lib.js','./app.js','./manifest.webmanifest','./192.png','./512.png','./lake.webp'].map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})))
+ await c.addAll(['./','./index.html','./auth-lib.js','./app.js','./manifest.webmanifest','./192.png','./512.png','./winter-village.png'].map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})))
  await self.skipWaiting()
 })())
 self.onactivate=e=>e.waitUntil((async()=>{
