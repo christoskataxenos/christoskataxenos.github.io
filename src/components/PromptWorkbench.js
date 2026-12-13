@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo, useSyncExternalStore } from 'react';
+import PromptHistory from './PromptHistory';
 import {
   LuArrowLeft,
   LuArrowRight,
@@ -20,7 +21,15 @@ import {
   buildPromptSections,
 } from '../data/journalistPrompts';
 
+const APP_VERSION = '2.1.0';
 const THEME_STORAGE_KEY = 'pe-theme';
+
+function templateVersion(prompt) {
+  const { fullPrompt } = buildPromptSections(prompt, prompt.example, '4:5');
+  let hash = 2166136261;
+  for (const char of fullPrompt) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return 'v' + (hash >>> 0).toString(16);
+}
 const THEME_CHANGE_EVENT = 'pe-theme-change';
 
 const PRIMARY_RATIOS = ASPECT_RATIO_OPTIONS.filter((o) => o.primary);
@@ -190,6 +199,7 @@ export default function PromptWorkbench({ build }) {
   const [copied, setCopied] = useState(false);
 
   const copyTimerRef = useRef(null);
+  const historyRef = useRef(null);
 
   const [updateReady, setUpdateReady] = useState(false);
   const [updateError, setUpdateError] = useState(false);
@@ -435,6 +445,12 @@ export default function PromptWorkbench({ build }) {
     const ok = await copyTextReliable(fullPrompt);
     if (!ok) return;
     setCopied(true);
+    historyRef.current?.record({
+      category: activeCategory.id, template: activePrompt.id,
+      template_version: templateVersion(activePrompt), app_version: APP_VERSION,
+      fields: Object.fromEntries(summaryItems.map(item => [item.key, item.value])),
+      ratio: aspectRatioValue || ASPECT_RATIO_OPTIONS[0].promptValue, prompt: fullPrompt,
+    });
     if (copyTimerRef.current) {
       clearTimeout(copyTimerRef.current);
     }
@@ -596,6 +612,19 @@ export default function PromptWorkbench({ build }) {
             );
           })}
         </nav>
+        <PromptHistory ref={historyRef} reuse={row => {
+          const ratio = ASPECT_RATIO_OPTIONS.find(option => option.promptValue === row.ratio);
+          setSelectedCategoryId(row.category);
+          setSelectedPromptIds(prev => ({ ...prev, [row.category]: row.template }));
+          setFieldValues({ ...getInitialFieldValues(), ...row.fields });
+          setSelectedRatioId(ratio?.id || 'custom');
+          setCustomRatioText(ratio ? '' : row.ratio);
+          setShowAdvanced(true);
+          setAttemptedNext(false);
+          setCopied(false);
+          setStep(2);
+          scrollToTopSmooth();
+        }} />
 
         {/* STEP 1: Broadsheet Index */}
         {step === 1 && (
@@ -914,7 +943,7 @@ export default function PromptWorkbench({ build }) {
       </div>
 
       <footer data-pe-build={build} className="py-6 text-center text-xs opacity-75">
-        Οδηγός Prompts · v2.0.0 · Build {build}
+        Οδηγός Prompts · v{APP_VERSION} · Build {build}
       </footer>
 
       {/* Ethics Modal */}
