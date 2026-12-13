@@ -24,7 +24,7 @@ import {
   isStory,
 } from '../data/journalistPrompts';
 
-const APP_VERSION = '2.3.1';
+const APP_VERSION = '2.4.0';
 const THEME_STORAGE_KEY = 'pe-theme';
 
 function templateVersion(prompt, review) {
@@ -881,8 +881,8 @@ export default function PromptWorkbench({ build }) {
             </div>
 
             <p className="text-sm">
-              Το prompt ζητά αρχείο PNG μέσω Python/Pillow. Χρησιμοποίησε chat που
-              υποστηρίζει εκτέλεση κώδικα και επιστροφή αρχείων.
+              Το ίδιο prompt λειτουργεί ως οδηγία για Copilot, ChatGPT και Gemini.
+              Προτιμά PNG, έπειτα εικόνα στο chat και, αν χρειαστεί, HTML για λήψη PNG στον browser.
             </p>
 
             <button
