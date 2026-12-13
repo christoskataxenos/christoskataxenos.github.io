@@ -57,7 +57,7 @@ export const ASPECT_RATIO_OPTIONS = [
   },
 ];
 
-const PILLOW_METHOD = 'Εκτέλεσε κώδικα Python με Pillow και επέστρεψε το τελικό αρχείο PNG της δημοσιογραφικής κάρτας. Μη χρησιμοποιήσεις γεννήτρια εικόνων. Μην επιστρέψεις μόνο κώδικα ή περιγραφή. Αν δεν μπορείς να εκτελέσεις κώδικα ή να επισυνάψεις αρχείο, δήλωσέ το καθαρά.';
+const PILLOW_METHOD = 'Εκτέλεσε Python με Pillow για να δημιουργήσεις μία δημοσιογραφική κάρτα PNG. Μη χρησιμοποιήσεις γεννήτρια εικόνων. Κάνε όλους τους ελέγχους εσωτερικά, χωρίς να εμφανίσεις ενδιάμεσες εικόνες, έξοδο κώδικα ή προεπισκόπηση. Αν λείπει απαραίτητο στοιχείο ή δεν μπορείς να ολοκληρώσεις την εργασία, απάντησε μόνο με μία σύντομη πρόταση για το πρόβλημα.';
 
 const PHOTO_RULES = `=== ΑΥΘΕΝΤΙΚΗ ΦΩΤΟΓΡΑΦΙΑ ===
 Άνοιξε τη συνημμένη φωτογραφία με Pillow και διόρθωσε τον προσανατολισμό με ImageOps.exif_transpose. Αν λείπει ή δεν ανοίγει, ζήτησε το αρχείο και σταμάτησε.
@@ -1072,7 +1072,8 @@ export function buildPromptSections(prompt, fieldValues, aspectRatioValue) {
     prompt.hierarchy,
     LAYOUT_RULES,
   ].join('\n\n');
-  const fullPrompt = [PILLOW_METHOD, contentBlock, rulesBlock].join('\n\n');
+  const delivery = 'Σε επιτυχία, επισύναψε μόνο το PNG, ακριβώς μία φορά. Μην το εμφανίσεις ξανά μέσα στο μήνυμα. Χωρίς ξεχωριστό σύνδεσμο, τίτλο, λεζάντα, επιβεβαίωση, emoji, εξηγήσεις ή λίστα ελέγχων.';
+  const fullPrompt = [PILLOW_METHOD, contentBlock, rulesBlock, delivery].join('\n\n');
 
   return {
     contentBlock,
