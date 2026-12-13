@@ -96,18 +96,31 @@ function info(){return '<h2>Η διαδρομή μας</h2>'+s.hotels.map(([t,ad
 <section><h3>Στον δρόμο</h3><p>Δεκαήμερη ψηφιακή βινιέτα με έναρξη την ημέρα αναχώρησης. Ελέγξτε χώρα και αριθμό κυκλοφορίας. Έκτακτη ανάγκη 112 · Οδική βοήθεια Αυστρίας 120.</p><a href="https://shop.asfinag.at/">ASFINAG</a> · <a href="https://evidenz.asfinag.at/">Έλεγχος ισχύος</a> · <a href="https://verkehrsinfo.asfinag.at/">Κίνηση</a></section>
 <section><h3>Στάθμευση και μετακινήσεις</h3><p>Σάλτσμπουργκ • Ζητήστε Guest Mobility Ticket στη ρεσεψιόν. Βιέννη • 7 Tage Digital WIEN για κάθε άτομο. Στο P+R Hütteldorf ζητήστε μειωμένη Wochenkarte την πρώτη μέρα με την κάρτα Wiener Linien. U4 στο επίπεδο 4.</p><a href="https://shop.wienmobil.at/">WienMobil</a> · <a href="https://www.bestinparking.com/de/at/garage/park-ride-huetteldorf">P+R</a> · <a href="https://www.hallstatt.net/parken-in-hallstatt/pkw/">Hallstatt</a></section>
 <section><h3>Εισιτήρια και αγορές</h3><a href="https://www.festung-hohensalzburg.at/de/ihr-besuch/tickets">Κάστρο</a> · <a href="https://www.schoenbrunn.at/en/">Schönbrunn</a> · <a href="https://www.belvedere.at/en/visit">Belvedere</a> · <a href="https://www.onb.ac.at/museen/prunksaal/oeffnungszeiten/">Prunksaal</a> · <a href="https://www.christkindlmarkt.at/">Rathausplatz</a></section>`}
+// Animate intentional navigation only. Keep edits and background refreshes still.
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let transition
+function navigate(){
+ if(reduceMotion.matches){render();return}
+ if(document.startViewTransition){
+  transition?.skipTransition()
+  transition=document.startViewTransition(render)
+ }else{
+  render()
+  $('#view').animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})
+ }
+}
 function render(){
 $('#dates').textContent=s.start?new Date(s.start).toLocaleDateString('el-GR',{day:'numeric',month:'short',timeZone:'UTC'})+' – '+new Date(Date.parse(s.start)+691200000).toLocaleDateString('el-GR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'ΑΥΣΤΡΙΑ   /   9 ΗΜΕΡΕΣ'
 $('nav').innerHTML=['Πρόγραμμα','Λίστα','Έξοδα','Οδηγός','Ημερολόγιο'].map((t,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'on':'')+'">'+t+'</button>').join('')
 $('#view').innerHTML=[plan,checklist,budget,info,calendar][tab]()
 $('.hero').style.setProperty('--pos',(day*5+32)+'%')
 let a=$('aside');if(a)a.scrollLeft=$('aside .on').offsetLeft-a.offsetLeft-a.clientWidth/2+45
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#view').animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:340})
+
 }
 $('main').onclick=e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
 if(b.id==='importNow')dialog.showModal();if(b.id==='ics')exportCalendar();if(d.event!=null&&confirm('Διαγραφή ραντεβού;')){s.events.splice(+d.event,1);save();render()}
-if(d.day!=null){day=+d.day;follow=day===current()||!inTrip();render()}
-if(d.tab!=null){tab=+d.tab;render()}
+if(d.day!=null&&day!==+d.day){day=+d.day;follow=day===current()||!inTrip();navigate()}
+if(d.tab!=null&&tab!==+d.tab){tab=+d.tab;navigate()}
 if(d.remove&&confirm('Διαγραφή εγγραφής;')){let [k,i]=d.remove.split(':');s[k].splice(+i,1);save();render()}}
 $('#view').oninput=e=>{if(e.target.matches('textarea')){s.notes[day]=e.target.value;save()}}
 $('#view').onchange=e=>{let el=e.target;if(el.id==='start'){s.start=el.value;day=inTrip()?current():0;follow=true}else if(el.dataset.task!=null){let i=+el.dataset.task;s.checked=el.checked?[...s.checked,i]:s.checked.filter(x=>x!==i)}else return;save();render()}
@@ -126,7 +139,21 @@ setInterval(update,15000);document.addEventListener('visibilitychange',update)
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('#status').textContent='Απαιτείται σύνδεση').catch(()=>{})
 boot()
 
-addEventListener('scroll',()=>$('.hero').style.setProperty('--shift',Math.min(scrollY*.08,8)+'px'),{passive:true})
+let frame=0
+function scrollLight(){
+ frame=0
+ const hero=$('.hero')
+ const progress=Math.min(1,Math.max(0,scrollY/(hero.offsetHeight+65)))
+ hero.style.setProperty('--shift',Math.round(progress*24)+'px')
+ hero.style.opacity=String(1-.78*progress*progress)
+}
+addEventListener('scroll',()=>{
+ if(!reduceMotion.matches&&!frame)frame=requestAnimationFrame(scrollLight)
+},{passive:true})
+reduceMotion.addEventListener?.('change',()=>{
+ if(reduceMotion.matches){cancelAnimationFrame(frame);frame=0;$('.hero').style.opacity='1';transition?.skipTransition()}
+ else scrollLight()
+})
 function iso(i){return new Date(Date.parse(s.start)+86400000*i).toISOString().slice(0,10)}
 function personal(i){return (s.events||[]).map((a,j)=>[...a,j]).filter(a=>a[0]===i).sort((a,b)=>a[1].localeCompare(b[1]))}
 function calendar(){

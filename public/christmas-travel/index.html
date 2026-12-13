@@ -13,16 +13,47 @@ nav{padding:0;gap:24px;border-bottom:1px solid var(--line);margin:12px 0 24px}na
 article{min-width:0}section{border-bottom:1px solid var(--line);padding:17px 0}section.row{align-items:flex-start}time{font-variant-numeric:tabular-nums;color:var(--red);font-weight:bold;font-size:14px;padding-top:3px;min-width:53px}section p{margin:3px 0 5px}input,textarea,select{background:white;border:1px solid #bec9cd;border-radius:9px;padding:10px;max-width:100%;min-width:0;font-size:16px}textarea{width:100%;min-height:90px}input[type=checkbox]{accent-color:#172f42;width:21px;height:21px;flex-shrink:0}label.row{padding:13px 0;border-bottom:1px solid var(--line)}label:has(:checked){text-decoration:line-through;color:#68787d}progress{width:100%;accent-color:var(--red)}footer{margin:42px 0;padding:16px 0;border-top:1px solid var(--line);color:#516570;font-size:13px}.wrap{flex-wrap:wrap}.muted{color:#536872;font-size:14px}.arrow{font-size:21px;background:#e8ebe6;min-width:44px;padding:7px}.price{white-space:nowrap}dialog{border:none;border-radius:16px;padding:24px;max-width:min(460px,94vw);color:inherit}dialog::backdrop{background:#10243699}.btn{display:inline-block;background:#e6ebe7;margin:4px 2px}.hide{display:none}form{margin:18px 0}form input{flex:1}
 @media(max-width:720px){header,main{padding:0 16px}header{height:57px}.hero{padding:21px 20px 118px}.hero:after{background:linear-gradient(#e7e8e2 37%,transparent 68%),url(lake.webp) center 67% / cover no-repeat}.hero h1{font-size:36px;margin:6px 0}.hero div{font-size:13px}nav{gap:0;justify-content:space-between;margin-bottom:16px}nav button{font-size:13px;padding:13px 1px}.grid{display:block}aside{display:flex;overflow:auto;gap:7px;margin-bottom:20px;scrollbar-width:none}aside button{background:#edece6;flex:none;width:auto;display:block;text-align:center;padding:7px 12px;font-size:11px}aside b{display:block;font-size:20px}h2{font-size:27px}.row{gap:9px}section p{font-size:15px}header button{font-size:12px}.arrow{min-width:39px}.between{gap:6px}}
 
-.hero:after{background-position:center,right var(--pos,48%);transition:background-position 1.3s ease;transform:translateY(var(--shift,0px)) scale(1.06)}
-.hero:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/72px 82px,radial-gradient(circle,#fff9 1.5px,transparent 2.5px) 0 0/128px 123px;mask-image:linear-gradient(100deg,transparent 28%,black);animation:snow 16s linear infinite}
+.hero:after{background-position:center,right var(--pos,48%);transition:background-position 1.3s ease;transform:translateY(var(--shift,0px)) scale(1.13)}
+.hero:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/72px 82px,radial-gradient(circle,#fff9 1.5px,transparent 2.5px) 0 0/128px 123px;mask-image:linear-gradient(100deg,transparent 28%,black);animation:snow 24s linear infinite}
 @keyframes snow{to{background-position:72px 246px,-128px 246px}}
-@keyframes dawn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.hero{animation:dawn .65s ease-out}.next{background:linear-gradient(90deg,#f6e5d7,transparent);padding-left:12px;border-left:3px solid var(--red)}
+
+.next{background:linear-gradient(90deg,#f6e5d7,transparent);padding-left:12px;border-left:3px solid var(--red)}
 @media(max-width:720px){.hero:after{background-position:center,center calc(48% + var(--pos,48%) / 3)}}
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important;transform:none!important}}
-.month{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin:15px 0}.month span,.month b{font-size:13px;padding:8px 0;color:#6b7981}.month button{background:#e2e8e6;position:relative;padding:9px 0}.month .chosen{background:#172f42;color:white}.month .now{outline:2px solid #bc6946}.marked:after{content:'';position:absolute;bottom:3px;left:45%;background:#c87647;width:5px;height:5px;border-radius:50%}article{overflow-wrap:anywhere}#appointment input[type=time]{flex:0 0 110px}nav{overflow-x:auto}@media(max-width:500px){nav button{font-size:clamp(11px,3vw,13px)}}aside{position:relative}</style></head>
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin:15px 0}.month span,.month b{font-size:13px;padding:8px 0;color:#6b7981}.month button{background:#e2e8e6;position:relative;padding:9px 0}.month .chosen{background:#172f42;color:white}.month .now{outline:2px solid #bc6946}.marked:after{content:'';position:absolute;bottom:3px;left:45%;background:#c87647;width:5px;height:5px;border-radius:50%}article{overflow-wrap:anywhere}#appointment input[type=time]{flex:0 0 110px}nav{overflow-x:auto}@media(max-width:500px){nav button{font-size:clamp(11px,3vw,13px)}}aside{position:relative}
+/* Winter light and editorial typography */
+.hero small{display:inline-block}
+.sunlight{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 82% 24%,#ffdeb07a,transparent 34%);opacity:.55}
+@media(max-width:720px){.sunlight{background:radial-gradient(ellipse at 74% 66%,#ffdea85e,transparent 35%)}}
+@keyframes lift{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+@keyframes focusLake{from{opacity:.12;transform:scale(1.22)}}
+@keyframes light{0%,100%{opacity:.32}50%{opacity:.95}}
+@keyframes dissolve{to{opacity:0;transform:translateY(-5px) scale(.996)}}
+@keyframes appear{from{opacity:0;transform:translateY(10px) scale(.996)}}
+@keyframes entry{from{opacity:.35;transform:translateY(15px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ :root{--ease:cubic-bezier(.2,.72,.24,1);view-transition-name:none}
+ .hero:after{animation:focusLake 1.65s var(--ease) backwards}
+ .sunlight{animation:light 9s ease-in-out infinite}
+ .hero small,.hero h1,.hero div,#gate,#inside:not([hidden]),dialog[open]{animation:lift .78s var(--ease) backwards}
+ .hero h1{animation-delay:.09s}.hero div{animation-delay:.2s}
+ #gate{animation-delay:.27s}#inside:not([hidden]){animation-duration:.42s}
+ dialog[open]{animation-duration:.26s}
+ button,.btn{transition:background-color .24s,color .24s,transform .2s var(--ease)}
+ button:active,.btn:active{transform:scale(.965)}
+ #view{view-transition-name:trip}
+ ::view-transition-group(trip){animation-duration:.4s;animation-timing-function:var(--ease)}
+ ::view-transition-old(trip),::view-transition-new(trip){height:100%;object-fit:cover;object-position:top;mix-blend-mode:normal}
+ ::view-transition-old(trip){animation:dissolve .18s ease-in both}
+ ::view-transition-new(trip){animation:appear .36s .055s var(--ease) both}
+ @supports (animation-timeline:view()) and (animation-range:entry 0% cover 12%){
+  #view section{animation:entry linear both;animation-timeline:view();animation-range:entry 0% cover 12%}
+ }
+}
+@media print{*{animation:none!important}}
+</style></head>
 <body><header><b>Austria</b><button id="options">Η εφαρμογή μας ↗</button></header>
-<main><div class="hero"><small id="dates"></small><h1>Χριστούγεννα<br><em>στην Αυστρία</em></h1><div>Σάλτσμπουργκ · Χάλστατ · Βιέννη</div></div>
+<main><div class="hero"><span class="sunlight" aria-hidden="true"></span><small id="dates"></small><h1>Χριστούγεννα<br><em>στην Αυστρία</em></h1><div>Σάλτσμπουργκ · Χάλστατ · Βιέννη</div></div>
 <section id="gate" style="max-width:430px;margin:36px auto"><small>ΙΔΙΩΤΙΚΟ ΤΑΞΙΔΙ</small><h2>Καλώς ήρθες</h2><form id="login"><label>Email<input style="display:block;width:100%;margin:8px 0 16px" type="email" autocomplete="email" required id="email"></label><label id="codeLabel" hidden>Κωδικός από το email<input style="display:block;width:100%;margin:8px 0" id="code" inputmode="numeric" pattern="[0-9]{6,10}" autocomplete="one-time-code"></label><button class="primary" id="go">Αποστολή κωδικού</button><button type="button" id="again" hidden>Άλλο email / επανάληψη</button></form><p id="message" role="status">Μόνο για τους δύο ταξιδιώτες.</p></section>
 <div id="inside" hidden><div class="between"><span id="sync" role="status"></span><button id="logout">Αποσύνδεση</button></div><nav></nav><div id="view"></div><footer class="between"><span id="status">Απαιτείται σύνδεση</span><button id="settings">Εισαγωγή / εξαγωγή</button></footer></div></main>
 <dialog><div class="between"><h3>Η εφαρμογή μας</h3><button id="close" class="arrow" aria-label="Κλείσιμο">×</button></div>

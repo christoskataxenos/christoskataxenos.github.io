@@ -1,4 +1,4 @@
-const name='private-austria-v3'
+const name='private-austria-v4'
 self.oninstall=e=>e.waitUntil((async()=>{
  const c=await caches.open(name)
  await c.addAll(['./','./index.html','./auth-lib.js','./app.js','./manifest.webmanifest','./192.png','./512.png','./lake.webp'].map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})))
