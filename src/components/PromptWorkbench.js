@@ -24,7 +24,7 @@ import {
   isStory,
 } from '../data/journalistPrompts';
 
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 const THEME_STORAGE_KEY = 'pe-theme';
 
 function templateVersion(prompt, review) {
@@ -881,8 +881,8 @@ export default function PromptWorkbench({ build }) {
             </div>
 
             <p className="text-sm">
-              Το ίδιο prompt λειτουργεί ως οδηγία για Copilot, ChatGPT και Gemini.
-              Προτιμά PNG, έπειτα εικόνα στο chat και, αν χρειαστεί, HTML για λήψη PNG στον browser.
+              Αντέγραψε το prompt μία φορά. Μπορείς να το επικολλήσεις σε Copilot,
+              ChatGPT ή Gemini μαζί με την ίδια φωτογραφία, αν απαιτείται.
             </p>
 
             <button
