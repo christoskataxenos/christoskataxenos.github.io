@@ -20,13 +20,17 @@ import {
   ASPECT_RATIO_OPTIONS,
   buildPromptSections,
   REVIEW_HEADING,
+  SHORT_HEADING,
+  isStory,
 } from '../data/journalistPrompts';
 
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const THEME_STORAGE_KEY = 'pe-theme';
 
 function templateVersion(prompt, review) {
-  const { fullPrompt } = buildPromptSections(prompt, prompt.example, '4:5', review);
+  const fullPrompt = ['4:5', '9:16'].map(ratio =>
+    buildPromptSections(prompt, prompt.example, ratio, review).fullPrompt
+  ).join('\n');
   let hash = 2166136261;
   for (const char of fullPrompt) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   return 'v' + (hash >>> 0).toString(16);
@@ -618,7 +622,7 @@ export default function PromptWorkbench({ build }) {
         <PromptHistory ref={historyRef} reuse={row => {
           const ratio = ASPECT_RATIO_OPTIONS.find(option => option.promptValue === row.ratio);
           setSelectedCategoryId(row.category);
-          setReview(row.prompt.includes(REVIEW_HEADING));
+          setReview(row.prompt.includes(SHORT_HEADING) ? 'short' : row.prompt.includes(REVIEW_HEADING));
           setSelectedPromptIds(prev => ({ ...prev, [row.category]: row.template }));
           setFieldValues({ ...getInitialFieldValues(), ...row.fields });
           setSelectedRatioId(ratio?.id || 'custom');
@@ -814,17 +818,26 @@ export default function PromptWorkbench({ build }) {
               )}
             </div>
 
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input type="checkbox" className="mt-1 size-5 shrink-0" checked={review}
-                onChange={event => setReview(event.target.checked)} />
-              <span>
-                <strong>Γλωσσικός έλεγχος από το AI</strong>
-                <small className="block mt-1">
-                  {review
-                    ? 'Το AI θα ελέγξει το κείμενο πριν σχεδιάσει την κάρτα. Στις δηλώσεις αλλάζει μόνο το αρχικό γράμμα κάθε πρότασης σε κεφαλαίο.'
-                    : 'Το κείμενο θα μεταφερθεί αυτούσιο, ακόμη και αν ξεκινά με μικρό γράμμα.'}
-                </small>
-              </span>
+            {activePrompt.hasPhotoIntegrity && isStory(aspectRatioValue) && (
+              <p className="text-sm" role="status">
+                Story 9:16 · Φωτογραφία επάνω, κείμενο κάτω. Μια οριζόντια φωτογραφία 3:2 χωράει ολόκληρη σε 960 × 640 px.
+              </p>
+            )}
+            <label className="block space-y-2">
+              <strong>Επεξεργασία κειμένου από το AI</strong>
+              <select className="pe-input" value={review === 'short' ? 'short' : review ? 'review' : 'exact'}
+                onChange={event => setReview(event.target.value === 'short' ? 'short' : event.target.value === 'review')}>
+                <option value="review">Γλωσσικός έλεγχος</option>
+                <option value="short">Συντόμευση μόνο αν δεν χωράει</option>
+                <option value="exact">Αυτούσια μεταφορά</option>
+              </select>
+              <small className="block">
+                {review === 'short'
+                  ? 'Το AI μπορεί να συντομεύσει την περιγραφή. Για δήλωση επιτρέπεται μόνο συνεχόμενο αυτούσιο απόσπασμα. Έλεγξέ το πριν τη δημοσίευση.'
+                  : review
+                    ? 'Στις δηλώσεις αλλάζει μόνο το αρχικό γράμμα κάθε πρότασης σε κεφαλαίο.'
+                    : 'Το κείμενο διατηρείται ακριβώς όπως το έγραψες.'}
+              </small>
             </label>
             <button
               type="button"
@@ -851,7 +864,7 @@ export default function PromptWorkbench({ build }) {
             <div className="pe-summary-list">
               <div className="pe-summary-row">
                 <span className="pe-summary-key">Κείμενο</span>
-                <span className="pe-summary-val">{review ? 'Έλεγχος από το AI' : 'Αυτούσια μεταφορά'}</span>
+                <span className="pe-summary-val">{review === 'short' ? 'Συντόμευση αν χρειάζεται' : review ? 'Έλεγχος από το AI' : 'Αυτούσια μεταφορά'}</span>
               </div>
               {summaryItems.map((item) => (
                 <div key={item.key} className="pe-summary-row">
