@@ -24,7 +24,7 @@ import {
   isStory,
 } from '../data/journalistPrompts';
 
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.3.1';
 const THEME_STORAGE_KEY = 'pe-theme';
 
 function templateVersion(prompt, review) {
