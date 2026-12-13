@@ -744,6 +744,11 @@ export default function PromptWorkbench() {
               )}
             </div>
 
+            <p className="text-sm">
+              Το prompt ζητά αρχείο PNG μέσω Python/Pillow. Χρησιμοποίησε chat που
+              υποστηρίζει εκτέλεση κώδικα και επιστροφή αρχείων.
+            </p>
+
             <button
               type="button"
               onClick={handleCopyPrompt}
