@@ -156,7 +156,7 @@ function scrollToTopSmooth() {
   }
 }
 
-export default function PromptWorkbench() {
+export default function PromptWorkbench({ build }) {
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -191,14 +191,79 @@ export default function PromptWorkbench() {
 
   const copyTimerRef = useRef(null);
 
+  const [updateReady, setUpdateReady] = useState(false);
+  const [updateError, setUpdateError] = useState(false);
+
   useEffect(() => {
-    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
-    navigator.serviceWorker
-      .register('/prompt-engineering-sw.js', { scope: '/prompt-engineering' })
-      .catch(() => {
-        // Ignore registration errors on unsupported environments
+    if (!('serviceWorker' in navigator) || process.env.NODE_ENV !== 'production') return;
+    const workers = navigator.serviceWorker;
+    let registration;
+    let disposed = false;
+    const askVersion = () => workers.controller?.postMessage('PE_VERSION');
+    const onMessage = ({ data, source }) => {
+      if (source === workers.controller && data?.type === 'PE_VERSION') {
+        setUpdateReady(data.build !== build);
+      }
+    };
+    const check = () => {
+      if (document.visibilityState === 'hidden') return;
+      askVersion();
+      registration?.update().catch(() => {});
+    };
+    workers.addEventListener('message', onMessage);
+    workers.addEventListener('controllerchange', askVersion);
+    workers.register('/prompt-engineering-sw.js', {
+      scope: '/prompt-engineering', updateViaCache: 'none',
+    }).then(reg => {
+      if (disposed) return;
+      registration = reg;
+      check();
+    }).catch(() => {});
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('online', check);
+    const timer = window.setInterval(check, 5 * 60 * 1000);
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+      workers.removeEventListener('message', onMessage);
+      workers.removeEventListener('controllerchange', askVersion);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('online', check);
+    };
+  }, [build]);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('pe-update-draft');
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      sessionStorage.removeItem('pe-update-draft');
+      if (!PROMPT_CATEGORIES.some(category => category.id === draft.selectedCategoryId)) return;
+      queueMicrotask(() => {
+        setStep(draft.step);
+        setSelectedCategoryId(draft.selectedCategoryId);
+        setSelectedPromptIds(draft.selectedPromptIds);
+        setFieldValues(draft.fieldValues);
+        setSelectedRatioId(draft.selectedRatioId);
+        setCustomRatioText(draft.customRatioText);
+        setShowAdvanced(draft.showAdvanced);
+        setShowRawPrompt(draft.showRawPrompt);
       });
+    } catch { /* Storage may be disabled. */ }
   }, []);
+
+  const applyUpdate = () => {
+    try {
+      sessionStorage.setItem('pe-update-draft', JSON.stringify({
+        step, selectedCategoryId, selectedPromptIds, fieldValues,
+        selectedRatioId, customRatioText, showAdvanced, showRawPrompt,
+      }));
+    } catch {
+      setUpdateError(true);
+      return;
+    }
+    window.location.reload();
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -497,6 +562,15 @@ export default function PromptWorkbench() {
       </header>
 
       <div className="pe-container">
+        {updateReady && (
+          <aside role="status" className="my-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
+            <span>Νέα έκδοση διαθέσιμη. Τα στοιχεία σου θα διατηρηθούν.</span>
+            <button type="button" className="pe-secondary-btn" onClick={applyUpdate}>
+              Ενημέρωση τώρα
+            </button>
+            {updateError && <span>Δεν ήταν δυνατή η αποθήκευση. Η φόρμα παραμένει ανοιχτή.</span>}
+          </aside>
+        )}
         {/* Horizontal Rule Stepper */}
         <nav aria-label="Βήματα οδηγού" className="pe-stepper">
           {WIZARD_STEPS.map((item) => {
@@ -838,6 +912,10 @@ export default function PromptWorkbench() {
           </section>
         )}
       </div>
+
+      <footer data-pe-build={build} className="py-6 text-center text-xs opacity-75">
+        Οδηγός Prompts · v2.0.0 · Build {build}
+      </footer>
 
       {/* Ethics Modal */}
       {ethicsOpen && (

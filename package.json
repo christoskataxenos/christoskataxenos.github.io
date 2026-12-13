@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "node scripts/christmas-redirect.cjs",
+    "postbuild": "node scripts/christmas-redirect.cjs && node scripts/prompt-build.mjs",
     "start": "next start",
     "lint": "eslint"
   },
