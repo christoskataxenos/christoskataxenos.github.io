@@ -19,13 +19,14 @@ import {
   ETHICS_RULES,
   ASPECT_RATIO_OPTIONS,
   buildPromptSections,
+  REVIEW_HEADING,
 } from '../data/journalistPrompts';
 
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.2.0';
 const THEME_STORAGE_KEY = 'pe-theme';
 
-function templateVersion(prompt) {
-  const { fullPrompt } = buildPromptSections(prompt, prompt.example, '4:5');
+function templateVersion(prompt, review) {
+  const { fullPrompt } = buildPromptSections(prompt, prompt.example, '4:5', review);
   let hash = 2166136261;
   for (const char of fullPrompt) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   return 'v' + (hash >>> 0).toString(16);
@@ -193,6 +194,7 @@ export default function PromptWorkbench({ build }) {
   const [attemptedNext, setAttemptedNext] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showRawPrompt, setShowRawPrompt] = useState(false);
+  const [review, setReview] = useState(true);
   const [ethicsOpen, setEthicsOpen] = useState(false);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -258,6 +260,7 @@ export default function PromptWorkbench({ build }) {
         setCustomRatioText(draft.customRatioText);
         setShowAdvanced(draft.showAdvanced);
         setShowRawPrompt(draft.showRawPrompt);
+        setReview(draft.review ?? false);
       });
     } catch { /* Storage may be disabled. */ }
   }, []);
@@ -266,7 +269,7 @@ export default function PromptWorkbench({ build }) {
     try {
       sessionStorage.setItem('pe-update-draft', JSON.stringify({
         step, selectedCategoryId, selectedPromptIds, fieldValues,
-        selectedRatioId, customRatioText, showAdvanced, showRawPrompt,
+        selectedRatioId, customRatioText, showAdvanced, showRawPrompt, review,
       }));
     } catch {
       setUpdateError(true);
@@ -348,8 +351,8 @@ export default function PromptWorkbench({ build }) {
   }, [selectedRatioId, customRatioText, aspectRatioOption]);
 
   const { fullPrompt, missingRequired } = useMemo(
-    () => buildPromptSections(activePrompt, fieldValues, aspectRatioValue),
-    [activePrompt, fieldValues, aspectRatioValue]
+    () => buildPromptSections(activePrompt, fieldValues, aspectRatioValue, review),
+    [activePrompt, fieldValues, aspectRatioValue, review]
   );
 
   const summaryItems = useMemo(() => {
@@ -447,7 +450,7 @@ export default function PromptWorkbench({ build }) {
     setCopied(true);
     historyRef.current?.record({
       category: activeCategory.id, template: activePrompt.id,
-      template_version: templateVersion(activePrompt), app_version: APP_VERSION,
+      template_version: templateVersion(activePrompt, review), app_version: APP_VERSION,
       fields: Object.fromEntries(summaryItems.map(item => [item.key, item.value])),
       ratio: aspectRatioValue || ASPECT_RATIO_OPTIONS[0].promptValue, prompt: fullPrompt,
     });
@@ -615,6 +618,7 @@ export default function PromptWorkbench({ build }) {
         <PromptHistory ref={historyRef} reuse={row => {
           const ratio = ASPECT_RATIO_OPTIONS.find(option => option.promptValue === row.ratio);
           setSelectedCategoryId(row.category);
+          setReview(row.prompt.includes(REVIEW_HEADING));
           setSelectedPromptIds(prev => ({ ...prev, [row.category]: row.template }));
           setFieldValues({ ...getInitialFieldValues(), ...row.fields });
           setSelectedRatioId(ratio?.id || 'custom');
@@ -810,6 +814,18 @@ export default function PromptWorkbench({ build }) {
               )}
             </div>
 
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" className="mt-1 size-5 shrink-0" checked={review}
+                onChange={event => setReview(event.target.checked)} />
+              <span>
+                <strong>Γλωσσικός έλεγχος από το AI</strong>
+                <small className="block mt-1">
+                  {review
+                    ? 'Το AI θα ελέγξει το κείμενο πριν σχεδιάσει την κάρτα. Στις δηλώσεις αλλάζει μόνο το αρχικό γράμμα κάθε πρότασης σε κεφαλαίο.'
+                    : 'Το κείμενο θα μεταφερθεί αυτούσιο, ακόμη και αν ξεκινά με μικρό γράμμα.'}
+                </small>
+              </span>
+            </label>
             <button
               type="button"
               onClick={handleGoToStep3}
@@ -833,6 +849,10 @@ export default function PromptWorkbench({ build }) {
             </div>
 
             <div className="pe-summary-list">
+              <div className="pe-summary-row">
+                <span className="pe-summary-key">Κείμενο</span>
+                <span className="pe-summary-val">{review ? 'Έλεγχος από το AI' : 'Αυτούσια μεταφορά'}</span>
+              </div>
               {summaryItems.map((item) => (
                 <div key={item.key} className="pe-summary-row">
                   <span className="pe-summary-key">{item.label}</span>
