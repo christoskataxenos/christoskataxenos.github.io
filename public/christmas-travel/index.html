@@ -51,11 +51,64 @@ article{min-width:0}section{border-bottom:1px solid var(--line);padding:17px 0}s
  }
 }
 @media print{*{animation:none!important}}
+
+header{height:46px}
+.hero{padding:10px 22px;border-radius:15px}
+.hero h1{font-size:clamp(25px,4vw,38px);margin:2px 0}
+.hero h1 br{display:none}
+.hero div,#sync{font-size:13px}
+#gate{margin:12px auto!important;padding:8px 0}
+#inside:not([hidden]){display:flex;flex-direction:column;min-height:0;flex:1}
+body:has(#inside:not([hidden])){height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+header,main{width:100%;flex:none}
+main:has(#inside:not([hidden])){flex:1;min-height:0;display:flex;flex-direction:column}
+.hero,nav,#inside>.between{flex:none}
+#view{min-height:0;overflow:auto;flex:1;padding-bottom:6px;scroll-padding-bottom:12px}
+#logout,nav button{padding-block:8px}
+nav{margin:0 0 8px}
+
+aside button{padding:clamp(6px,1.3vh,14px)}
+.grid{gap:28px}
+h2,h3{margin:6px 0 10px}
+h2{font-size:29px}
+section,label.row{padding:7px 0}
+details{border-bottom:1px solid var(--line);padding:0 3px}
+summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;padding:8px 0;font-weight:600;line-height:1.3}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';margin-left:auto;font:21px Georgia;color:var(--red)}
+details[open]>summary:after{content:'−'}
+details[open]{padding-bottom:9px}
+.stop time{padding:0}
+.stop small{order:1;font-size:10px}
+.stop summary:after{order:2}
+.stop p,.stop a{margin-left:63px}
+@media(min-width:721px){.pane1 label{display:inline-flex;width:49%;vertical-align:top}.pane1 progress{display:block}}
+@media(max-width:720px){
+header,main{padding-inline:12px}
+header{height:41px}header b{font-size:19px}
+.hero{padding:10px 14px}
+.hero:after{background-image:linear-gradient(90deg,#e7e8e2 30%,#e7e8e2cc 49%,transparent 80%),url(lake.webp);background-size:cover,75% auto;background-position:center,right var(--pos,48%)}
+.hero h1 br{display:block}.hero h1{font-size:23px}
+.hero div{display:none}.hero small{font-size:10px;letter-spacing:0}
+aside{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:4px}
+aside button{padding:6px 0;font-size:0;border-radius:8px}
+aside b{font-size:18px}
+h2{font-size:23px}
+.arrow{padding:3px}
+#view{font-size:15px}
+#sync{font-size:12px}
+summary{gap:6px}
+.stop small{max-width:65px;font-size:9px}
+.stop p,.stop a{margin-left:0}
+label.row{padding:4px 0;font-size:14px}
+}
+@media(max-height:700px){.hero div,.hero small{display:none}.hero{padding-block:6px}.hero h1{font-size:21px}header{height:38px}aside button{padding-block:5px}}
+@media(max-height:490px){main:has(#inside:not([hidden])) .hero{display:none}}
 </style></head>
-<body><header><b>Austria</b><button id="options">Η εφαρμογή μας ↗</button></header>
-<main><div class="hero"><span class="sunlight" aria-hidden="true"></span><small id="dates"></small><h1>Χριστούγεννα<br><em>στην Αυστρία</em></h1><div>Σάλτσμπουργκ · Χάλστατ · Βιέννη</div></div>
+<body><header><b>Austria</b><button id="options">Μενού ↗</button></header>
+<main><div class="hero"><span class="sunlight" aria-hidden="true"></span><small id="dates"></small><h1>Χριστούγεννα <br><em>στην Αυστρία</em></h1><div>Σάλτσμπουργκ · Χάλστατ · Βιέννη</div></div>
 <section id="gate" style="max-width:430px;margin:36px auto"><small>ΙΔΙΩΤΙΚΟ ΤΑΞΙΔΙ</small><h2>Καλώς ήρθες</h2><form id="login"><label>Email<input style="display:block;width:100%;margin:8px 0 16px" type="email" autocomplete="email" required id="email"></label><label id="codeLabel" hidden>Κωδικός από το email<input style="display:block;width:100%;margin:8px 0" id="code" inputmode="numeric" pattern="[0-9]{6,10}" autocomplete="one-time-code"></label><button class="primary" id="go">Αποστολή κωδικού</button><button type="button" id="again" hidden>Άλλο email / επανάληψη</button></form><p id="message" role="status">Μόνο για τους δύο ταξιδιώτες.</p></section>
-<div id="inside" hidden><div class="between"><span id="sync" role="status"></span><button id="logout">Αποσύνδεση</button></div><nav></nav><div id="view"></div><footer class="between"><span id="status">Απαιτείται σύνδεση</span><button id="settings">Εισαγωγή / εξαγωγή</button></footer></div></main>
+<div id="inside" hidden><div class="between"><span id="sync" role="status"></span><button id="logout">Αποσύνδεση</button></div><nav></nav><div id="view"></div></div></main>
 <dialog><div class="between"><h3>Η εφαρμογή μας</h3><button id="close" class="arrow" aria-label="Κλείσιμο">×</button></div>
 <p>Στο Chrome για Android ανοίξτε ⋮ και επιλέξτε «Προσθήκη στην αρχική οθόνη» και εγκατάσταση. Στο iPhone, Safari → Κοινή χρήση → Προσθήκη στην οθόνη Αφετηρίας.</p>
 <button hidden id="install" class="primary">Εγκατάσταση</button>

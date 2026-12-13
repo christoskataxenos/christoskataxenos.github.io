@@ -82,24 +82,25 @@ function plan(){
 const [city,title,...list]=days[day],now=clock().slice(11,16)
 for(let [,t,n] of personal(day))list.push(t+'|'+esc(n.replaceAll('|','/'))+'|Προσωπικό ραντεβού');list.sort((a,b)=>a.slice(0,5).localeCompare(b.slice(0,5)))
 let next=day===current()?list.findIndex(l=>l.slice(0,5)>=now):-1
-return `<div class="grid"><aside>${days.map(([c],i)=>`<button data-day="${i}" class="${day===i?'on':''}"><b>${stamp(i,true)}</b>${i===current()?'Σήμερα':c}</button>`).join('')}</aside>
+return `<div class="grid"><aside>${days.map(([c],i)=>`<button aria-label="${stamp(i)} · ${c}" aria-pressed="${day===i}" data-day="${i}" class="${day===i?'on':''}"><b>${stamp(i,true)}</b>${i===current()?'Σήμερα':c}</button>`).join('')}</aside>
 <article><div class="between"><small>${stamp(day)} · ${city}</small><div class="row"><button class="arrow" aria-label="Προηγούμενη" data-day="${day-1}" ${day?'':'disabled'}>‹</button><button class="arrow" aria-label="Επόμενη" data-day="${day+1}" ${day===8?'disabled':''}>›</button></div></div>
 <h2>${title}</h2>${inTrip()&&current()!==day?'<button data-day="'+current()+'">Επιστροφή στο σήμερα</button>':''}
-${list.map((l,i)=>{let [time,t,p,q]=l.split('|');return `<section class="row ${i===next?'next':''}"><time>${time}</time><div>${i===next?'<small>ΕΠΟΜΕΝΗ ΣΤΑΣΗ</small><br>':''}<b>${t}</b><p>${p}</p>${q?map(q):''}</div></section>`}).join('')}
-<h3>Οι σημειώσεις μας</h3><textarea aria-label="Σημειώσεις ημέρας" placeholder="Ώρα κράτησης, ιδέες ή αλλαγές…">${esc(s.notes[day]||'')}</textarea></article></div>`}
+${list.map((l,i)=>{let [time,t,p,q]=l.split('|');return `<details class="stop ${i===next?'next':''}"><summary><time>${time}</time>${i===next?'<small>ΕΠΟΜΕΝΗ</small>':''}<b>${t}</b></summary><p>${p}</p>${q?map(q):''}</details>`}).join('')}
+<details><summary>Οι σημειώσεις μας${s.notes[day]?" •":""}</summary><textarea aria-label="Σημειώσεις ημέρας" placeholder="Ώρα κράτησης, ιδέες ή αλλαγές…">${esc(s.notes[day]||'')}</textarea></details></article></div>`}
 function budget(){return `<h2>Έξοδα για δύο</h2><p>Καταγράψαμε <b>${euro(sum(s.expenses))}</b> · Προϋπολογισμός ${euro(sum(s.budget))}</p>${s.budget.length?'<p>Διαφορά από τον στόχο '+euro(sum(s.budget)-sum(s.expenses))+'</p>':''}
 <form class="row wrap" id="money"><input required maxlength="70" placeholder="Περιγραφή" aria-label="Περιγραφή"><input type="number" step=".01" min=".01" required placeholder="Ποσό €" aria-label="Ποσό"><select aria-label="Τύπος"><option value="expenses">Πληρωμή</option><option value="budget">Πρόβλεψη</option></select><button class="primary">Προσθήκη</button></form>
-${['expenses','budget'].map((k,i)=>'<h3>'+['Πληρωμές','Προβλέψεις'][i]+'</h3>'+s[k].map(([t,v],j)=>`<section class="between"><span>${esc(t)}</span><div class="row price">${euro(v)}<button data-remove="${k}:${j}" aria-label="Διαγραφή">×</button></div></section>`).join('')).join('')}`}
+${['expenses','budget'].map((k,i)=>'<details><summary>'+['Πληρωμές','Προβλέψεις'][i]+' ('+s[k].length+')</summary>'+s[k].map(([t,v],j)=>`<section class="between"><span>${esc(t)}</span><div class="row price">${euro(v)}<button data-remove="${k}:${j}" aria-label="Διαγραφή">×</button></div></section>`).join('')+'</details>').join('')}`}
 function checklist(){return '<h2>Πριν φύγουμε</h2><p>'+s.checked.length+' από '+tasks.length+' έτοιμα</p><progress value="'+s.checked.length+'" max="'+tasks.length+'"></progress>'+tasks.map((v,i)=>`<label class="row"><input type="checkbox" data-task="${i}" ${s.checked.includes(i)?'checked':''}>${v}</label>`).join('')}
-function info(){return '<h2>Η διαδρομή μας</h2>'+s.hotels.map(([t,address,details])=>'<section><h3>'+esc(t)+'</h3>'+esc(address)+'<p>'+esc(details)+'</p>'+map(address)+'</section>').join('')+`
+function info(){return '<h2>Η διαδρομή μας</h2>'+s.hotels.map(([t,address,details])=>'<details><summary>'+esc(t)+'</summary>'+esc(address)+'<p>'+esc(details)+'</p>'+map(address)+'</details>').join('')+`
 <section><b>Ημερομηνία αναχώρησης</b> <input aria-label="Αναχώρηση" type="date" id="start" value="${esc(s.start)}"><p>Η μέρα αλλάζει αυτόματα με την ώρα της Βιέννης. Οι αλλαγές ισχύουν και για τους δύο ταξιδιώτες.</p></section>
-<section><h3>Στον δρόμο</h3><p>Δεκαήμερη ψηφιακή βινιέτα με έναρξη την ημέρα αναχώρησης. Ελέγξτε χώρα και αριθμό κυκλοφορίας. Έκτακτη ανάγκη 112 · Οδική βοήθεια Αυστρίας 120.</p><a href="https://shop.asfinag.at/">ASFINAG</a> · <a href="https://evidenz.asfinag.at/">Έλεγχος ισχύος</a> · <a href="https://verkehrsinfo.asfinag.at/">Κίνηση</a></section>
-<section><h3>Στάθμευση και μετακινήσεις</h3><p>Σάλτσμπουργκ • Ζητήστε Guest Mobility Ticket στη ρεσεψιόν. Βιέννη • 7 Tage Digital WIEN για κάθε άτομο. Στο P+R Hütteldorf ζητήστε μειωμένη Wochenkarte την πρώτη μέρα με την κάρτα Wiener Linien. U4 στο επίπεδο 4.</p><a href="https://shop.wienmobil.at/">WienMobil</a> · <a href="https://www.bestinparking.com/de/at/garage/park-ride-huetteldorf">P+R</a> · <a href="https://www.hallstatt.net/parken-in-hallstatt/pkw/">Hallstatt</a></section>
-<section><h3>Εισιτήρια και αγορές</h3><a href="https://www.festung-hohensalzburg.at/de/ihr-besuch/tickets">Κάστρο</a> · <a href="https://www.schoenbrunn.at/en/">Schönbrunn</a> · <a href="https://www.belvedere.at/en/visit">Belvedere</a> · <a href="https://www.onb.ac.at/museen/prunksaal/oeffnungszeiten/">Prunksaal</a> · <a href="https://www.christkindlmarkt.at/">Rathausplatz</a></section>`}
+<details><summary>Στον δρόμο</summary><p>Δεκαήμερη ψηφιακή βινιέτα με έναρξη την ημέρα αναχώρησης. Ελέγξτε χώρα και αριθμό κυκλοφορίας. Έκτακτη ανάγκη 112 · Οδική βοήθεια Αυστρίας 120.</p><a href="https://shop.asfinag.at/">ASFINAG</a> · <a href="https://evidenz.asfinag.at/">Έλεγχος ισχύος</a> · <a href="https://verkehrsinfo.asfinag.at/">Κίνηση</a></details>
+<details><summary>Στάθμευση και μετακινήσεις</summary><p>Σάλτσμπουργκ • Ζητήστε Guest Mobility Ticket στη ρεσεψιόν. Βιέννη • 7 Tage Digital WIEN για κάθε άτομο. Στο P+R Hütteldorf ζητήστε μειωμένη Wochenkarte την πρώτη μέρα με την κάρτα Wiener Linien. U4 στο επίπεδο 4.</p><a href="https://shop.wienmobil.at/">WienMobil</a> · <a href="https://www.bestinparking.com/de/at/garage/park-ride-huetteldorf">P+R</a> · <a href="https://www.hallstatt.net/parken-in-hallstatt/pkw/">Hallstatt</a></details>
+<details><summary>Εισιτήρια και αγορές</summary><a href="https://www.festung-hohensalzburg.at/de/ihr-besuch/tickets">Κάστρο</a> · <a href="https://www.schoenbrunn.at/en/">Schönbrunn</a> · <a href="https://www.belvedere.at/en/visit">Belvedere</a> · <a href="https://www.onb.ac.at/museen/prunksaal/oeffnungszeiten/">Prunksaal</a> · <a href="https://www.christkindlmarkt.at/">Rathausplatz</a></details>`}
 // Animate intentional navigation only. Keep edits and background refreshes still.
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let transition
 function navigate(){
+ $('#view').scrollTop=0
  if(reduceMotion.matches){render();return}
  if(document.startViewTransition){
   transition?.skipTransition()
@@ -113,6 +114,8 @@ function render(){
 $('#dates').textContent=s.start?new Date(s.start).toLocaleDateString('el-GR',{day:'numeric',month:'short',timeZone:'UTC'})+' – '+new Date(Date.parse(s.start)+691200000).toLocaleDateString('el-GR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'ΑΥΣΤΡΙΑ   /   9 ΗΜΕΡΕΣ'
 $('nav').innerHTML=['Πρόγραμμα','Λίστα','Έξοδα','Οδηγός','Ημερολόγιο'].map((t,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'on':'')+'">'+t+'</button>').join('')
 $('#view').innerHTML=[plan,checklist,budget,info,calendar][tab]()
+ $('#view').className='pane'+tab
+ if(tab===4&&s.start)$('.picker').open=!matchMedia('(max-width:720px)').matches
 $('.hero').style.setProperty('--pos',(day*5+32)+'%')
 let a=$('aside');if(a)a.scrollLeft=$('aside .on').offsetLeft-a.offsetLeft-a.clientWidth/2+45
 
@@ -126,7 +129,7 @@ $('#view').oninput=e=>{if(e.target.matches('textarea')){s.notes[day]=e.target.va
 $('#view').onchange=e=>{let el=e.target;if(el.id==='start'){s.start=el.value;day=inTrip()?current():0;follow=true}else if(el.dataset.task!=null){let i=+el.dataset.task;s.checked=el.checked?[...s.checked,i]:s.checked.filter(x=>x!==i)}else return;save();render()}
 $('#view').onsubmit=e=>{e.preventDefault();let [t,v,k]=e.target.elements;if(e.target.id==='appointment'){if(v.value.trim()){(s.events??=[]).push([day,t.value,v.value.trim()]);save();render()}return}if(!t.value.trim())return;s[k.value].push([t.value.trim(),+v.value]);save();render()}
 const dialog=$('dialog')
-$('#options').onclick=$('#settings').onclick=()=>dialog.showModal()
+$('#options').onclick=()=>dialog.showModal()
 $('#close').onclick=()=>dialog.close()
 $('#backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='Austria-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('#file').onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text())
@@ -136,7 +139,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('#install').hidd
 let last=clock().slice(0,16)
 function update(){if(!active)return;let t=clock().slice(0,16);if(last===t)return;last=t;if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){last='';return}if(follow&&inTrip())day=current();if((!tab||tab===4)&&inTrip())render()}
 setInterval(update,15000);document.addEventListener('visibilitychange',update)
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('#status').textContent='Απαιτείται σύνδεση').catch(()=>{})
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 boot()
 
 let frame=0
@@ -165,9 +168,9 @@ for(let j=1;j<=new Date(Date.UTC(year,m+1,0)).getUTCDate();j++){
  let i=(Date.UTC(year,m,j)-Date.parse(s.start))/86400000
  cells+=i<0||i>8?'<span>'+j+'</span>':'<button data-day="'+i+'" class="'+(i===day?'chosen ':'')+(i===current()?'now ':'')+(personal(i).length||s.notes[i]?'marked':'')+'">'+j+'</button>'
 }
-return `<div class="grid"><div><h3>${date.toLocaleDateString('el-GR',{month:'long',year:'numeric',timeZone:'UTC'})}</h3>
+return `<div class="grid"><div><details class="picker"><summary>${date.toLocaleDateString('el-GR',{month:'long',year:'numeric',timeZone:'UTC'})}</summary>
 <div class="month">${['Δ','Τ','Τ','Π','Π','Σ','Κ'].map(x=>'<b>'+x+'</b>').join('')+cells}</div>
-<p class="muted">Η τελεία δείχνει προσωπική καταχώριση.</p><button class="btn" id="ics">Εξαγωγή 9 ημερών (.ics)</button><p class="muted">Περιλαμβάνει τις προτεινόμενες στάσεις και τα ραντεβού. Η εισαγωγή στο κινητό δημιουργεί αντίγραφο.</p></div>
+<p class="muted">Η τελεία δείχνει προσωπική καταχώριση.</p><button class="btn" id="ics">Εξαγωγή 9 ημερών (.ics)</button><p class="muted">Περιλαμβάνει τις προτεινόμενες στάσεις και τα ραντεβού. Η εισαγωγή στο κινητό δημιουργεί αντίγραφο.</p></details></div>
 <article><div class="between"><b>${stamp(day)}</b><div class="row"><button class="arrow" data-day="${day-1}" ${day?'':'disabled'}>‹</button><button class="arrow" data-day="${day+1}" ${day===8?'disabled':''}>›</button></div></div>
 <h3>${days[day][1]}</h3>
 ${days[day].slice(2).map(l=>'<div class="row"><time>'+l.slice(0,5)+'</time>'+l.split('|')[1]+'</div>').join('')}
