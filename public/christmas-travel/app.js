@@ -143,14 +143,21 @@ function cards(){
  const card=({name,i,d})=>'<div class="decision">'+button('choice',(s.choices[i]?'✓ ':'◷ ')+name+' · '+d.slice(8,10)+'/'+d.slice(5,7)+' '+d.slice(11)+(s.choices[i]?' · '+s.choices[i]:''),i)+(i===0?weather('Hallstatt'):link('https://verkehrsinfo.asfinag.at/','Κίνηση'))+'</div>'
  return '<details class="choices"><summary>Αποφάσεις · '+rows.filter(r=>!s.choices[r.i]).length+' εκκρεμούν</summary>'+rows.map(card).join('')+'</details>'
 }
+function openVisits(){
+ const visits=s.flexible||[]
+ if(!Array.isArray(visits)||!visits.length||day<2||day>7)return ''
+ return '<details><summary>Χωρίς ημερομηνία · '+esc(visits.map(v=>(v.done?'✓ ':'')+v.title).join(', '))+'</summary>'+visits.map((x,i)=>
+ '<section><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p>'+map(x.place)+
+ (x.done?'':button('schedule','Ορισμός ώρας για '+stamp(day,true)+'/12',i))+button('visit',x.done?'✓ Έγινε · Αναίρεση':'Έγινε',i)+'</section>').join('')+'</details>'
+}
 function agendaView(){
  return '<article><div class="between"><small>'+esc(stamp(day)+' · '+days[day][0])+'</small>'+button('stop','＋ Στάση',-1,'primary')+'</div><h2>'+esc(days[day][1])+'</h2>'+
  entries(day).map(x=>{
  const done=x.state===states[1],cancel=x.skip||x.state===states[2]
  const route=x.place?(x.origin?drive(x.origin,x.place,x.via):map(x.place)):''
  return '<div class="line '+(cancel?'cancel':done?'done':'')+'"><details class="stop"><summary><time>'+esc(x.time)+'</time><b>'+esc(x.title)+'</b></summary><p>'+esc(x.body||'')+'</p>'+
- states.map((t,k)=>button('state'+k,t,x.j,(x.state||states[0])===t?'primary':'')).join('')+'</details><div class="actions">'+(cancel?'Εκτός':done?'✓ ':'')+(!cancel?route:'')+button('stop','Αλλαγή',x.j)+'</div></div>'
- }).join('')+'<details><summary>Σημειώσεις '+(s.notes[day]?'•':'')+'</summary><textarea aria-label="Σημειώσεις">'+esc(s.notes[day]||'')+'</textarea></details>'+(s.archive?.[day]?'<details><summary>Αρχική σημείωση · αρχείο</summary>'+esc(s.archive[day])+'</details>':'')+'</article>'
+ (x.flexibleTicket?button('unschedule','Χωρίς ημερομηνία',x.j):'')+states.map((t,k)=>button('state'+k,t,x.j,(x.state||states[0])===t?'primary':'')).join('')+'</details><div class="actions">'+(cancel?'Εκτός':done?'✓ ':'')+(!cancel?route:'')+button('stop','Αλλαγή',x.j)+'</div></div>'
+ }).join('')+openVisits()+'<details><summary>Σημειώσεις '+(s.notes[day]?'•':'')+'</summary><textarea aria-label="Σημειώσεις">'+esc(s.notes[day]||'')+'</textarea></details>'+(s.archive?.[day]?'<details><summary>Αρχική σημείωση · αρχείο</summary>'+esc(s.archive[day])+'</details>':'')+'</article>'
 }
 function plan(){
  const dates=days.map(([c],i)=>'<button data-day="'+i+'" aria-label="'+esc(stamp(i)+' '+c)+'" class="'+(day===i?'on':'')+'"><b>'+stamp(i,true)+'</b>'+(i===current()?'Σήμερα':esc(c))+'</button>').join('')
@@ -218,9 +225,9 @@ function select(name,label,options,value){
 }
 function edit(k,i){
  let fields='',target,apply,heading
- if(k==='stop'){
+ if(k==='stop'||k==='schedule'){
   target=s.agenda[day]
-  const x=target[i]||{}
+  const x=k==='schedule'?s.flexible[i]:target[i]||{}
   heading='Στάση ή ραντεβού'
   fields=field('time','Ώρα Βιέννης',x.time,'time')+field('title','Τίτλος',x.title)+field('body','Περιγραφή',x.body)+select('state','Κατάσταση',states,x.state)+field('place','Τοποθεσία ή προορισμός',x.place)+field('origin','Αφετηρία για οδήγηση',x.origin)+field('via','Ενδιάμεσο σημείο',x.via)
   apply=v=>({...x,...v,id:x.id||crypto.randomUUID(),personal:true})
@@ -251,6 +258,7 @@ function edit(k,i){
  editor.querySelector('button').onclick=()=>editor.close()
  const finish=()=>{editor.close();save();render()}
  const remove=editor.querySelector('.erase')
+ if(remove&&k==='schedule')remove.hidden=true
  if(remove)remove.onclick=()=>{if(confirm('Διαγραφή και για τους δύο;')){target.splice(i,1);finish()}}
  editor.querySelector('form').onsubmit=e=>{
   e.preventDefault()
@@ -259,7 +267,8 @@ function edit(k,i){
   if(v.poi&&!validMap(v.poi))return alert('Χρειάζεται σύνδεσμος Google Maps HTTPS.')
   if(v.insurance&&!/^\+?[\d ()-]{5,30}$/.test(v.insurance))return alert('Έλεγξε τον αριθμό τηλεφώνου.')
   const row=apply(v)
-  if(target)target[i<0?target.length:i]=row
+  if(k==='schedule'){s.flexible.splice(i,1);target.push(row)}
+  else if(target)target[i<0?target.length:i]=row
   finish()
  }
  editor.showModal()
@@ -282,6 +291,8 @@ $('main').onclick=e=>{
  if(act==='ack'){if(dirty||busy)return alert('Περίμενε να ολοκληρωθεί ο συγχρονισμός.');s.receipt.seen=clock().slice(0,16);save(true);return}
  if(act==='jump'||d!=null){day=act==='jump'?i:+d;if(act==='jump')tab=0;follow=day===current()||!inTrip();navigate();return}
  if(t!=null){tab=+t;navigate();return}
+ if(act==='unschedule'){const [ticket]=s.agenda[day].splice(i,1);delete ticket.time;delete ticket.state;s.flexible.push(ticket);save();render();return}
+ if(act==='visit'){s.flexible[i].done=!s.flexible[i].done;save();render();return}
  if(act?.startsWith('state')){s.agenda[day][i].state=states[+act.slice(-1)];save();render();return}
  if(act)edit(act,i)
 }
