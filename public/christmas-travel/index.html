@@ -191,6 +191,15 @@ td:first-child,th:first-child{text-align:left}
  .soon button{padding:5px}
  table{font-size:12px}
 }
+
+.taskItem{border-bottom:1px solid var(--line);padding:5px 0 11px}
+.taskItem label.row{border:0;min-width:0}
+.taskLinks{margin-left:36px;display:flex;flex-wrap:wrap;gap:6px;color:#465964;font-size:13px}
+.taskLinks div{width:100%;margin-bottom:2px}
+.taskLinks a,.taskLinks button{display:inline-flex;align-items:center;background:#e6ebe7;color:#172f42;text-decoration:none;padding:8px 11px;border-radius:10px;font:600 13px/1.3 system-ui;min-height:40px}
+.taskLinks :is(a,button):hover{background:#d6e0db}
+.taskItem:first-of-type .taskLinks a:first-of-type,.taskLinks a[href*="shop.asfinag.at"]{background:#172f42;color:white}
+@media(max-width:720px){.taskLinks{margin:4px 0 0 4px}.taskLinks a,.taskLinks button{min-height:44px}}
 </style></head>
 <body><header><b>Austria</b><button id="options">Ρυθμίσεις</button></header>
 <main><div class="hero"><span class="sunlight" aria-hidden="true"></span><small id="dates"></small><h1>Χριστούγεννα <br><em>στην Αυστρία</em></h1><div>Σάλτσμπουργκ · Χάλστατ · Βιέννη</div></div>

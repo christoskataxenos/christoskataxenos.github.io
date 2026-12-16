@@ -164,8 +164,55 @@ function plan(){
  const due=s.deadlines.map((d,i)=>({d,i})).filter(x=>!s.choices[x.i]).sort((a,b)=>a.d.localeCompare(b.d))[0]
  return upcoming()+'<div class="tools">'+(due?button('choice','◷ '+decisions[due.i][0]+' · '+due.d.slice(8,10)+'/'+due.d.slice(5,7)+' '+due.d.slice(11),due.i):'✓ Αποφάσεις')+poi()+'</div><div class="grid"><aside>'+dates+'</aside><div>'+agendaView()+cards()+'</div></div>'
 }
+function webAddress(value){
+ try{
+  const url=new URL(value)
+  return url.protocol==='https:'&&!url.username&&!url.password?url.href:''
+ }catch{return ''}
+}
+function taskActions(t){
+ const title=t.title
+ const actions=[]
+ const add=(name,url)=>actions.push(link(url,name))
+ let hint=''
+ if(/βινι|βιννι|vignette/i.test(title)){
+  add('Αγορά 10ήμερης ΙΧ','https://shop.asfinag.at/en/toll-products/digital-vignette/10-day-vignette-car')
+  add('Έλεγχος ισχύος','https://evidenz.asfinag.at/en/')
+  hint='Έναρξη '+iso(0).split('-').reverse().join('/')+' · Έλεγξε χώρα ταξινόμησης και πινακίδα.'
+ }else if(/\bRIKE\b/i.test(title)){
+  actions.push('<a href="tel:+43136163900">Κλήση στη ρεσεψιόν</a>')
+  hint=title.includes('25/12')?'Ρώτησε αν υπάρχει δεύτερη κράτηση.':'Επιβεβαίωσε ώρα και τραπέζι για δύο.'
+ }else if(/schönbrunn/i.test(title)){
+  add('Palace Ticket · ώρες','https://www.imperialtickets.com/en/schoenbrunn-palace/grand-tour-schoenbrunn-palace/45?_locale=en&_localeoverride=en')
+ }else if(/belvedere/i.test(title)){
+  add('Upper Belvedere · εισιτήρια','https://www.belvedere.at/en/visit/upper-belvedere')
+ }else if(/δίπλωμα|οδική βοήθεια/i.test(title)){
+  add('Δίπλωμα και ασφάλεια','https://europa.eu/youreurope/citizens/travel/driving-abroad/driving-licence-and-insurance/index_el.htm')
+  actions.push('<button data-tab="3">Τηλέφωνα ανάγκης</button>')
+ }else if(/λάστιχα|ελαστικά/i.test(title)){
+  add('Κανόνες στην Αυστρία','https://www.oesterreich.gv.at/en/themen/mobilitaet/kfz/10/2/Seite.063100')
+ }else if(/εκτός σύνδεσης|offline/i.test(title)){
+  add('Λήψη χαρτών σε Android','https://support.google.com/maps/answer/6291838?co=GENIE.Platform%3DAndroid&hl=el')
+  if(validMap(s.poi))actions.push(poi())
+ }else if(/guest mobility/i.test(title)){
+  hint='Ζήτησέ το από τη ρεσεψιόν στο Salzburg.'
+  add('Πώς λειτουργεί','https://www.guestmobilityticket.at/')
+ }else if(/wienmobil/i.test(title)){
+  hint='Αναζήτησε το 7 Tage Digital WIEN για κάθε ταξιδιώτη.'
+  add('Αγορά στο WienMobil','https://shop.wienmobil.at/')
+ }else if(/p\+r/i.test(title)){
+  add('Τιμές Hütteldorf','https://www.bestinparking.com/de/at/garage/park-ride-huetteldorf')
+  add('Πλοήγηση','https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=Deutschordenstra%C3%9Fe%203a%20Wien')
+ }else if(/σνακ/i.test(title)){
+  add('Σούπερ μάρκετ κοντά μου','https://www.google.com/maps/search/?api=1&query=supermarket+near+me')
+ }
+ const custom=webAddress(t.url)
+ if(custom)add(t.caption||new URL(custom).hostname,custom)
+ if(!actions.length)return ''
+ return '<div class="taskLinks">'+(hint&&!t.done?'<div>'+esc(hint)+'</div>':'')+actions.join('')+'</div>'
+}
 function checklist(){
- return '<div class="between"><h2>Λίστα · '+s.todo.filter(t=>t.done).length+'/'+s.todo.length+'</h2>'+button('task','＋ Προσθήκη',-1,'primary')+'</div>'+cards()+s.todo.map((t,i)=>({...t,i})).sort((a,b)=>Number(a.done)-Number(b.done)||Number(!!b.priority)-Number(!!a.priority)||(a.due||'z').localeCompare(b.due||'z')).map(t=>'<div class="between"><label class="row"><input type="checkbox" data-task="'+t.i+'" '+(t.done?'checked':'')+'><span>'+(t.priority?'<small>ΚΡΙΣΙΜΟ · </small>':'')+esc(t.title)+'<br><span class="muted">'+esc(t.owner||'Μαζί')+' · '+(t.due?esc(t.due.split('-').reverse().join('/')):'Χωρίς προθεσμία')+'</span></span></label>'+button('task','Αλλαγή',t.i)+'</div>').join('')
+ return '<div class="between"><h2>Λίστα · '+s.todo.filter(t=>t.done).length+'/'+s.todo.length+'</h2>'+button('task','＋ Προσθήκη',-1,'primary')+'</div>'+cards()+s.todo.map((t,i)=>({...t,i})).sort((a,b)=>Number(a.done)-Number(b.done)||Number(!!b.priority)-Number(!!a.priority)||(a.due||'z').localeCompare(b.due||'z')).map(t=>'<div class="taskItem"><div class="between"><label class="row"><input type="checkbox" data-task="'+t.i+'" '+(t.done?'checked':'')+'><span>'+(t.priority?'<small>ΚΡΙΣΙΜΟ · </small>':'')+esc(t.title)+'<br><span class="muted">'+esc(t.owner||'Μαζί')+' · '+(t.due?esc(t.due.split('-').reverse().join('/')):'Χωρίς προθεσμία')+'</span></span></label>'+button('task','Αλλαγή',t.i)+'</div>'+taskActions(t)+'</div>').join('')
 }
 function budget(){
  const total=(key,c)=>sum(s[key].filter(r=>r[2]===c))
@@ -236,6 +283,7 @@ function edit(k,i){
   const x=target[i]||{}
   heading='Εργασία'
   fields=field('title','Εργασία',x.title)+field('due','Προθεσμία',x.due,'date')+select('owner','Ανάθεση',['Μαζί',...people.slice(1)],x.owner)+select('level','Προτεραιότητα',['Κανονική','Κρίσιμη'],x.priority?'Κρίσιμη':'Κανονική')
+  fields+=field('url','Δικός σου σύνδεσμος (https://)',x.url,'url')+field('caption','Κείμενο κουμπιού',x.caption)
   apply=v=>({...v,done:!!x.done,priority:v.level==='Κρίσιμη'})
  }else if(k==='expenses'||k==='budget'){
   target=s[k]
@@ -264,6 +312,7 @@ function edit(k,i){
   e.preventDefault()
   const v=Object.fromEntries(new FormData(e.target))
   if(v.title!==undefined&&!v.title.trim())return alert('Συμπλήρωσε τίτλο.')
+  if(v.url&&!webAddress(v.url))return alert('Βάλε πλήρη διεύθυνση που ξεκινά με https://')
   if(v.poi&&!validMap(v.poi))return alert('Χρειάζεται σύνδεσμος Google Maps HTTPS.')
   if(v.insurance&&!/^\+?[\d ()-]{5,30}$/.test(v.insurance))return alert('Έλεγξε τον αριθμό τηλεφώνου.')
   const row=apply(v)
