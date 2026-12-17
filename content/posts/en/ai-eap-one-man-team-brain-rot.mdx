@@ -1,0 +1,142 @@
+---
+title: "Without AI I'd Get a 0/10. With AI, Though, Did I Actually Learn?"
+date: "2026-12-17"
+description: "How I built a tutor for PLH12, made a prompt generator for a friend, and caught myself talking to my agent like a client of my own."
+tags: ["ai", "eap", "plh11", "plh12", "rag", "prompt-engineering", "learning", "software-engineering"]
+---
+
+<Stats panicLevel={78} coffeeCups={16} hoursSpent={38} />
+
+Without AI, I would have scored 0/10 on the PLH12 written assignment.
+
+To be fair, as I'm writing these lines the grade isn't out yet, so I fully reserve the right to get a 0/10 with AI too.
+
+What I already know is what happened the next day, when I sat down to solve a similar exercise on my own.
+
+It didn't go very well.
+
+## PLH11, or how to write documentation that needs documentation
+
+It's been over a month since we were sifting through the wreckage of November's security audits. In December I had two written assignments due at HOU. With the first one, PLH11, something strange happened: the more I liked the subject, the more the textbook got on my nerves.
+
+Give me a system and ask me to figure out what data comes in, where it goes, who needs it, and what gets stored. I can sit and talk about that for hours. Make me read the same paragraph three times just to figure out what the author meant, and I've already opened Odysseus.
+
+Odysseus is my AI agent. For PLH11 and PLH12 I set up separate knowledge bases. Just the PDFs across the two HOU folders are over a thousand files: study guides, notes, seminar slides, past assignments, exam papers. Somewhere in there is middle-school math too. We'll get to that.
+
+For the curious, I built a local index with multilingual embeddings via FastEmbed. For everyone else, when I ask a question, Odysseus searches the course material and hands the model relevant excerpts alongside my prompt. That's the famous RAG you'll hear me talking about.
+
+For PLH11 I'd usually tell it: "give me the gist, give me an example, and cut the fluff." For Data Flow Diagrams I even made flashcards.
+
+And then I opened PLH12.
+
+## How many years can you leave an issue from middle school open?
+
+Quite a few, apparently.
+
+I have plenty of complaints about how PLH12 is structured. I watch the syllabus grow and wonder where exactly in the schedule I'm supposed to find the time to grind through enough exercises for the algebra to feel natural.
+
+I do share a small part of the blame, though. Somewhere in middle school I decided I didn't care to learn math. I'm still paying the technical debt of that decision.
+
+Take a matrix equation, for instance. You can explain how to peel it from the outside in like an onion, while I'm still stuck three lines back wondering why you multiplied from the left. If you keep going with the solution, all you'll accomplish is leaving me five lines further behind.
+
+In Odysseus's Scholar Lab there's a rule we call the "hint ladder." First, remind me which idea I need. If I'm still staring at the ceiling, show me the first step. Then look at what I wrote and tell me where I messed it up.
+
+For past exams or practice problems it's allowed to show me the full solution. For the current written assignment it has explicit instructions not to dump all the steps and the final answer in one go.
+
+What worked best for me was asking it for a similar exercise with ridiculously easy numbers. That way, if I got stuck in the same spot again, at least I knew it was the method. And if I'd simply forgotten basic algebra, back to high school. The material was already right there.
+
+### And what when the tutor talks bullshit?
+
+There have been times it gave me a wrong solution and I had to correct it. Everything it tells me gets double- and triple-checked. In areas I know well, I usually spot where to look pretty quickly. In math, I can spend an hour figuring out which one of the two of us is talking bullshit.
+
+I work with three or four local models, including Qwen and Gemma. When I see them struggling somewhere, I switch to Mistral through Odysseus. I swap the model and keep the exact same HOU material.
+
+If three models agree and I still don't understand how line three happened, what good is 3–0 to me? I'm still stuck on line three.
+
+The funny part is that by the time I track down its mistake, I've opened my notes, redone the calculations, and read theory I didn't even want to look at half an hour earlier. Even like that, the bastard still got me to study.
+
+### Great. But Christos, did you actually learn math?
+
+Back to the next day and the exercise that didn't go so well.
+
+While I'm looking at a solution, every step makes total sense. The moment I have to pick the first step myself, the trouble starts. I need a lot of practice problems before it starts flowing effortlessly. And if I leave it alone for a week, I'm toast. It's like my brain runs garbage collection and finds math sitting among the unreferenced objects.
+
+I had that quirk long before I had AI. The difference is that now I can finally start practicing while actually understanding what I'm doing.
+
+Unfortunately, I'm still the one who has to do the exercises.
+
+## The button I built so a friend could copy-paste
+
+And while I was busy writing whole rulesets to make it harder for myself to copy-paste, I built an app for a friend that ends in a giant "Copy Prompt" button.
+
+My friend is a One-Man Team. He prepares daily content for different platforms, and every single time he has to explain to the model a bunch of things that are the same as yesterday and will be the same tomorrow.
+
+In the tool's demo we want to place a headline over a photo: "New roundabout now open at the city entrance." We want a 4:5 card for the feed, with a subtitle and emphasis on the phrase "new roundabout."
+
+You pick the post type and style, fill in the fields, review a summary, and copy the prompt into whatever chat you use along with the original photo.
+
+Out of the entire wall of text the tool generates, my favorite detail is this one:
+
+> If it isn't readable in a 360 px wide preview, report that it doesn't fit instead of cutting text.
+
+Imagine approving a headline and having the model eat three words because the layout didn't quite fit. Or redraw the roundabout so it sits nicer in the frame.
+
+That's why the prompt demands using the authentic photo, checking line breaks, and highlighting the target phrase even if it wraps across two lines. Whether the model actually obeyed is something you check before posting the card.
+
+My friend decides what the headline says. I decided how many times in his life he has to type "don't cut my headline."
+
+I wrote it once in the generator.
+
+## When did I become my own client?
+
+There, the boundary is clear: the human owns the meaning, the tool handles the repetition. In my own code, though, that line blurs much more easily.
+
+Lately I catch myself telling the agent what I want an app to do in the exact same way a client would describe it to me.
+
+I usually realize it the second I hit Enter.
+
+I stop. I open a new chat. I rewrite the problem—this time as the developer who will have to live with the decisions we make.
+
+I have a habit when brainstorming. After hearing the agent's proposal, I throw two more architectures on the table: one that seems reasonable to me and one that's completely wild. I want to hear why it rejects them. Where will it break? What do I gain if I accept that trade-off? Does the same criticism apply to its own proposal?
+
+Usually we end up with a variation of mine, mixed with pieces it suggested at the start and others that came up during the conversation.
+
+And this is where I laugh at myself a little. I pay HOU to sit in PLH11 and learn how a system is designed. At the exact same time, I have an agent on my machine to which I can say "great, build it" at any moment and go make coffee.
+
+For now, I'm still opening that second chat. What scares me is how easy it might be one day to say "eh, leave it like that."
+
+### Still, I have code of my own I need the agent to explain to me
+
+On some MVPs I design the architecture first, write all the documentation, and let the agent build the initial implementation. At that stage I don't even open the backend. I look at what the app serves me, and once I see it running, ideas start coming to me about what I'd change as a full-stack developer.
+
+Some projects stayed right there. If we open one of them today, I can explain what I had in mind when I designed it. If you ask me how something specific was implemented in the backend, I'll need the agent to give me a tour of my own code.
+
+Then again, two years ago I couldn't even have designed the architecture for quite a few of those projects. Forget an MVP…
+
+I started out trying to build a simple RSS feed. I ended up with Pharos and OSINT, so I could follow the news exactly the way I want, on the topics I care about.
+
+So when I ask myself whether I've caught brain rot, I have a small problem. With the exact same tool that tempts me to skip design, I sit around debating architectures I never would have imagined on my own.
+
+## So, did I learn anything?
+
+As I'm writing this post, I've only received a grade for the PLH11 online assignment. For the PLH11 and PLH12 written assignments, I'm still waiting.
+
+So there's always the chance I just wrote an entire article about how AI saved me from a 0/10, only to end up with a 0/10 anyway.
+
+We'll have a good laugh.
+
+Beyond that, though, something's been bugging me. Suppose I get a 10/10. What exactly will that mean? That I learned math? That I learned how to solve one specific category of exercises? That I got better at using AI? Or that I managed to build a good enough system to cover my own weaknesses?
+
+And if it's the last one, is that necessarily bad?
+
+Because, at the end of the day, isn't that what I've been doing for years as a programmer? I spot a problem and try to build something to solve it.
+
+It's just that in this particular case, the problem is me.
+
+And that's where things get a little tangled. I've spent hours learning how LLMs work, setting up local models and RAGs, experimenting with different architectures, and shaping an AI agent's behavior—all to help me learn something I've stubbornly refused to learn since middle school.
+
+If I had put those same hours into math, I might not have needed Odysseus at all.
+
+One thing's for sure: through this whole process, I've learned a lot of things.
+
+Now, whether math is included in those things—we'll find out at the exams.
