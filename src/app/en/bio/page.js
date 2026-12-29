@@ -1,15 +1,14 @@
 import BioSection from '../../../components/BioSection';
 
 export const metadata = {
-  title: 'Bio | Christos Kataxenos',
-  description: 'Christos Kataxenos - Biography and CV',
+  title: 'Bio',
+  description: 'Explore software projects, automation tools and network engineering experience by Christos Kataxenos.',
+  alternates: {
+    canonical: '/en/bio',
+    languages: { 'el-GR': '/bio', 'en-US': '/en/bio' },
+  },
 };
 
-export default function EnBioPage() {
-  return (
-    <main>
-      <h1 className="hero-headline">Bio</h1>
-      <BioSection />
-    </main>
-  );
+export default function BioPage() {
+  return <BioSection language="en" />;
 }
