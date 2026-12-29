@@ -437,6 +437,7 @@ export default function PromptWorkbench({ build }) {
     setCopied(false);
     setShowRawPrompt(false);
     setStep(3);
+    window.dispatchEvent(new CustomEvent('ck-action', { detail: 'prompt_generated' }));
     scrollToTopSmooth();
   };
 
@@ -452,6 +453,7 @@ export default function PromptWorkbench({ build }) {
     const ok = await copyTextReliable(fullPrompt);
     if (!ok) return;
     setCopied(true);
+    window.dispatchEvent(new CustomEvent('ck-action', { detail: 'prompt_copied' }));
     historyRef.current?.record({
       category: activeCategory.id, template: activePrompt.id,
       template_version: templateVersion(activePrompt, review), app_version: APP_VERSION,

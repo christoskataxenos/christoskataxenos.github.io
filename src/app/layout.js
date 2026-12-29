@@ -6,6 +6,7 @@
  */
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
+import AnalyticsRoute from "../components/AnalyticsRoute";
 import "./globals.css";
 import { Providers } from "../components/Providers";
 import GridBackground from "../components/GridBackground";
@@ -106,6 +107,8 @@ export default function RootLayout({ children }) {
       </head>
       {/* Font configuration */}
       <body className={`${inter.variable} ${jetbrains.variable} font-sans antialiased text-white bg-[#0a0a0c] leading-relaxed`} suppressHydrationWarning>
+        <Script src="/ck-stats.js" strategy="afterInteractive" referrerPolicy="no-referrer" />
+        <AnalyticsRoute />
         <GridBackground />
         <Providers>
           <ClientOnlyFloatingDock /> {/* Render the FloatingDock wrapper */}
