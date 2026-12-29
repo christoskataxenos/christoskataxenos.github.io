@@ -7,13 +7,13 @@ tags: ["coding", "side-project", "pseudo-interpreter", "web-dev", "dependency-he
 
 <Stats panicLevel={95} coffeeCups={8} hoursSpent={48} />
 
-There is an unwritten law in Software Engineering: **"If it works, don't touch it"**. At the Hellenic Open University (HOU), however, we discovered a new corollary to this law: **"To make the university's compiler work, you must break everything else that works on your PC."**
+There is an unwritten law in Software Engineering: **"If it works, don't touch it"**. At the Hellenic Open University (HOU), however, we discovered a new corollary to this law: **"To make the compiler we used at university work, you must break everything else that works on your PC."**
 
 Welcome to the Pseudolanguage war.
 
 ## The Boss Fight: plh10.exe and Dependency Hell
 
-As part of our studies, we had to use the official compiler/interpreter (`plh10.exe`). At first, we thought it was just an OS issue. "If you have Linux/Mac, forget it," they told us on the forum. But the truth was much darker.
+In PLH10 we ended up using `plh10.exe`, an interpreter another student had built years earlier. Come to think of it, he was trying to solve exactly the same problem I was. At first, we thought it was just an OS issue. "If you have Linux/Mac, forget it," they told us on the forum. But the truth was much darker.
 
 Even on **Windows**, in its "natural" habitat, the tool was... *toxic*. The installation ritual in VSCode was a dangerous one. If you managed (after vows and tampering with the System PATH) to get `plh10.exe` to run Pseudolanguage, suddenly magic happened: **Standard C stopped working.**
 
