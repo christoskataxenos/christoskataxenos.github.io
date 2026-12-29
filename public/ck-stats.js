@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const id = ''; // Set only after configuring the GA4 web stream.
+  const id = 'G-N82RBERJ0Z';
   if (!/^G-[A-Z0-9]+$/.test(id) || location.origin !== 'https://christoskataxenos.com' ||
       window !== window.top || document.getElementById('ck-stats')) return;
 
