@@ -7,7 +7,7 @@ import * as THREE from 'three';
 export default function GridBackground() {
   const containerRef = useRef(null);
   const pathname = usePathname();
-  const isDisabled = pathname?.startsWith('/prompt-engineering');
+  const isDisabled = pathname?.startsWith('/prompt-engineering') || pathname === '/bio' || pathname === '/en/bio';
 
   useEffect(() => {
     if (isDisabled || !containerRef.current) return;

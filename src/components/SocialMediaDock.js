@@ -29,7 +29,7 @@ const Tooltip = ({ children, text }) => {
 
 export default function SocialMediaDock() {
   const pathname = usePathname();
-  if (pathname?.startsWith('/prompt-engineering')) return null;
+  if (pathname?.startsWith('/prompt-engineering') || pathname === '/bio' || pathname === '/en/bio') return null;
 
   return (
     <div
